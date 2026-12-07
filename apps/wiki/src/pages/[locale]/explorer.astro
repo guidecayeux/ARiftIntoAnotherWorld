@@ -35,12 +35,18 @@ const t = ui[locale];
           ? { kind: 'system', center: viewParam }
           : undefined;
 
+    // Browsers rate-limit history updates (Firefox: ~100 per 10 s), and dragging the year slider
+    // fires a change per input event, so URL updates are debounced and skipped when unchanged.
+    let pendingSync: ReturnType<typeof setTimeout> | undefined;
     const syncUrl = (view: ExplorerView, year: number) => {
-      const next = new URLSearchParams({
-        view: view.kind === 'neighborhood' ? 'neighborhood' : view.center,
-        year: String(Math.floor(year)),
-      });
-      history.replaceState(null, '', `?${next}`);
+      clearTimeout(pendingSync);
+      pendingSync = setTimeout(() => {
+        const next = `?${new URLSearchParams({
+          view: view.kind === 'neighborhood' ? 'neighborhood' : view.center,
+          year: String(Math.floor(year)),
+        })}`;
+        if (next !== location.search) history.replaceState(null, '', next);
+      }, 250);
     };
 
     const explorer = createExplorer(container, model, {
