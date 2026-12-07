@@ -1,0 +1,8 @@
+kind: moon
+parent: saturn
+radiusKm: 2574.7
+orbit:
+  semiMajorAxisKm: 1221870
+  eccentricity: 0.0288
+  periodDays: 15.945
+  inclinationDeg: 0.349

@@ -42,6 +42,14 @@ export interface Reference {
   target: string;
 }
 
+export interface LocalEntries {
+  settlements: Entry<'settlement'>[];
+  events: Entry<'event'>[];
+  characters: Entry<'character'>[];
+  factions: Entry<'faction'>[];
+  probes: Entry<'probe'>[];
+}
+
 const toModelDate = (date: FuzzyDate): ModelDate => ({ iso: date.iso, year: toDecimalYear(date) });
 const J2000 = 2000;
 
@@ -120,6 +128,26 @@ export class World {
     return this.list('settlement')
       .filter((s) => s.data.body === bodyId)
       .sort((a, b) => compareFuzzyDates(a.data.founded, b.data.founded));
+  }
+
+  /**
+   * What is located at a body: its settlements, and the entries tied to the body
+   * or to one of those settlements (events, characters born there, factions
+   * headquartered there, probes launched from there). Satellites are not included.
+   */
+  localEntries(bodyId: string): LocalEntries {
+    const settlements = this.settlementsOn(bodyId);
+    const places = new Set([bodyId, ...settlements.map((s) => s.id)]);
+    const at = (id: string | undefined) => id !== undefined && places.has(id);
+    return {
+      settlements,
+      events: this.chronology().filter((e) => e.data.related.some((id) => places.has(id))),
+      characters: this.list('character').filter((c) => at(c.data.birthplace)),
+      factions: this.list('faction').filter((f) => at(f.data.headquarters)),
+      probes: this.list('probe')
+        .filter((p) => at(p.data.origin))
+        .sort((a, b) => compareFuzzyDates(a.data.launched, b.data.launched)),
+    };
   }
 
   /** Events sorted by date. */

@@ -1,0 +1,8 @@
+kind: moon
+parent: neptune
+radiusKm: 1353.4
+orbit:
+  semiMajorAxisKm: 354759
+  eccentricity: 0.000016
+  periodDays: 5.876854
+  inclinationDeg: 156.885

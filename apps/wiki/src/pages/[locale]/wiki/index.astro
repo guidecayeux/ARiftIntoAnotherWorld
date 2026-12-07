@@ -1,42 +1,18 @@
 ---
-import { ENTRY_TYPES, type Locale } from '@arift/world-data';
-import SampleBadge from '../../../components/SampleBadge.astro';
+import type { Locale } from '@arift/world-data';
+import TypeGrid from '../../../components/TypeGrid.astro';
 import { ui } from '../../../i18n/ui.ts';
 import Base from '../../../layouts/Base.astro';
-import { entryUrl, localeParams } from '../../../lib/urls.ts';
-import { getWorld } from '../../../lib/world.ts';
+import { localeParams } from '../../../lib/urls.ts';
 
 export const getStaticPaths = localeParams;
 
 const locale = Astro.params.locale as Locale;
 const t = ui[locale];
-const world = await getWorld();
-const collator = new Intl.Collator(locale);
-const sections = ENTRY_TYPES.map((type) => ({
-  type,
-  entries: world
-    .list(type)
-    .map((entry) => ({ entry, text: world.text(entry.id, locale) }))
-    .sort((a, b) => collator.compare(a.text.title, b.text.title)),
-})).filter((s) => s.entries.length > 0);
 ---
 
 <Base locale={locale} title={t.nav.wiki}>
   <h1>{t.nav.wiki}</h1>
-  {sections.map(({ type, entries }) => (
-    <section id={type}>
-      <h2>{t.types[type]}</h2>
-      <ul class="entry-list">
-        {entries.map(({ entry, text }) => (
-          <li>
-            <a href={entryUrl(locale, entry.id)} lang={text.locale}>
-              {text.title}
-            </a>
-            {entry.data.sample && <SampleBadge locale={locale} />}
-            {text.summary && <p lang={text.locale}>{text.summary}</p>}
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
+  <p>{t.wiki.intro}</p>
+  <TypeGrid locale={locale} />
 </Base>

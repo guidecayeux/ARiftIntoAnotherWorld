@@ -1,0 +1,26 @@
+---
+import type { AnyEntry, Locale, World } from '@arift/world-data';
+import { entryUrl } from '../lib/urls.ts';
+import SampleBadge from './SampleBadge.astro';
+
+interface Props {
+  world: World;
+  locale: Locale;
+  entry: AnyEntry;
+  /** Short line shown next to the title (usually a date). */
+  meta?: string | undefined;
+}
+
+const { world, locale, entry, meta } = Astro.props;
+const text = world.text(entry.id, locale);
+---
+
+<li>
+  <a href={entryUrl(locale, entry.id)} lang={text.locale}>
+    {text.title}
+  </a>
+  {meta && <span class="entry-meta">{meta}</span>}
+  {entry.data.sample && <SampleBadge locale={locale} />}
+  {text.summary && <p lang={text.locale}>{text.summary}</p>}
+  <slot />
+</li>

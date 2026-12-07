@@ -1,0 +1,8 @@
+kind: moon
+parent: uranus
+radiusKm: 761.4
+orbit:
+  semiMajorAxisKm: 583520
+  eccentricity: 0.0014
+  periodDays: 13.463239
+  inclinationDeg: 0.058

@@ -1,4 +1,3 @@
-sample: true
 kind: planet
 parent: sun
 radiusKm: 3389.5
@@ -7,4 +6,6 @@ orbit:
   eccentricity: 0.0934
   periodDays: 686.98
   inclinationDeg: 1.85
-  meanAnomalyDeg: 19.41
+  longitudeOfAscendingNodeDeg: 49.56
+  argumentOfPeriapsisDeg: 286.497
+  meanAnomalyDeg: 19.39

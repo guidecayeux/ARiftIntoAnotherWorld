@@ -1,0 +1,11 @@
+kind: planet
+parent: sun
+radiusKm: 69911
+orbit:
+  semiMajorAxisKm: 778340817
+  eccentricity: 0.04838624
+  periodDays: 4332.589
+  inclinationDeg: 1.304
+  longitudeOfAscendingNodeDeg: 100.474
+  argumentOfPeriapsisDeg: 274.255
+  meanAnomalyDeg: 19.668

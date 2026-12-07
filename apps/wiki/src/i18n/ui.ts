@@ -1,5 +1,5 @@
 import type { ExplorerStrings } from '@arift/explorer-2d';
-import type { EntryType, Locale } from '@arift/world-data';
+import type { BodyKind, EntryType, Locale } from '@arift/world-data';
 
 const fr = {
   siteTitle: 'A Rift Into Another World',
@@ -13,7 +13,7 @@ const fr = {
   },
   types: {
     body: 'Corps célestes',
-    settlement: 'Implantations',
+    settlement: 'Colonies',
     probe: 'Sondes & vaisseaux',
     faction: 'Factions & organisations',
     character: 'Personnages',
@@ -22,13 +22,35 @@ const fr = {
   } satisfies Record<EntryType, string>,
   typeSingular: {
     body: 'Corps céleste',
-    settlement: 'Implantation',
+    settlement: 'Colonie',
     probe: 'Sonde',
     faction: 'Faction',
     character: 'Personnage',
     technology: 'Technologie',
     event: 'Événement',
   } satisfies Record<EntryType, string>,
+  wiki: {
+    intro: 'Parcourez le monde par catégorie.',
+    otherStars: 'Autres systèmes stellaires',
+    empty: 'Aucune entrée pour l’instant.',
+  },
+  kindsPlural: {
+    star: 'Étoiles',
+    planet: 'Planètes',
+    'dwarf-planet': 'Planètes naines',
+    moon: 'Lunes',
+    asteroid: 'Astéroïdes',
+    comet: 'Comètes',
+  } satisfies Record<BodyKind, string>,
+  local: {
+    heading: 'Sur place',
+    satellites: 'Satellites',
+    settlements: 'Colonies',
+    events: 'Événements',
+    characters: 'Personnages nés ici',
+    factions: 'Organisations basées ici',
+    probes: 'Sondes lancées d’ici',
+  },
   kinds: {
     star: 'étoile',
     planet: 'planète',
@@ -83,7 +105,7 @@ const fr = {
   seeInExplorer: 'Voir dans l’explorateur',
   timelineIntro: 'Les événements marquants, de 2026 à nos jours.',
   explorerIntro:
-    'Cliquez sur un astre pour le sélectionner, puis explorez ses lunes et ses implantations. Déplacez le curseur pour voyager dans le temps.',
+    'Cliquez sur un astre pour le sélectionner, puis explorez ses lunes et ses colonies. Déplacez le curseur pour voyager dans le temps.',
   explorer: {
     solarSystem: 'Système solaire',
     neighborhood: 'Voisinage stellaire',
@@ -91,7 +113,7 @@ const fr = {
     openEntry: 'Ouvrir la fiche',
     explore: 'Explorer',
     close: 'Fermer',
-    activeSettlements: 'Implantations actives',
+    activeSettlements: 'Colonies actives',
     founded: 'Fondation',
     launched: 'Lancement',
     arrival: 'Arrivée',
@@ -130,6 +152,28 @@ const en: UiStrings = {
     character: 'Character',
     technology: 'Technology',
     event: 'Event',
+  },
+  wiki: {
+    intro: 'Browse the world by category.',
+    otherStars: 'Other star systems',
+    empty: 'No entries yet.',
+  },
+  kindsPlural: {
+    star: 'Stars',
+    planet: 'Planets',
+    'dwarf-planet': 'Dwarf planets',
+    moon: 'Moons',
+    asteroid: 'Asteroids',
+    comet: 'Comets',
+  },
+  local: {
+    heading: 'On location',
+    satellites: 'Satellites',
+    settlements: 'Settlements',
+    events: 'Events',
+    characters: 'Characters born here',
+    factions: 'Organisations based here',
+    probes: 'Probes launched from here',
   },
   kinds: {
     star: 'star',

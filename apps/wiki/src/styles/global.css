@@ -210,6 +210,50 @@ h2 {
   font-size: 0.95rem;
 }
 
+.entry-list--nested {
+  margin: 0.4rem 0 0 0.75rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--border);
+}
+
+.entry-list--nested li:last-child {
+  border-bottom: none;
+}
+
+.entry-meta {
+  margin-inline-start: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.breadcrumb {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.local {
+  clear: both;
+  margin-top: 2rem;
+}
+
+.local h3 {
+  margin-bottom: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.entry-type a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.entry-type a:hover {
+  color: var(--accent);
+}
+
 .entry-type {
   margin: 0;
   color: var(--muted);

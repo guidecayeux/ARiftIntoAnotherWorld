@@ -1,0 +1,8 @@
+kind: moon
+parent: jupiter
+radiusKm: 2634.1
+orbit:
+  semiMajorAxisKm: 1070412
+  eccentricity: 0.0013
+  periodDays: 7.154553
+  inclinationDeg: 0.2

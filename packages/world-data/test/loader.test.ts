@@ -96,6 +96,19 @@ describe('World', () => {
     expect(backlinks).not.toContain('shackleton-base');
   });
 
+  it('gathers what is located at a body and its settlements', async () => {
+    const world = await loadWorldOrThrow(CONTENT_DIR);
+    const ids = (entries: { id: string }[]) => entries.map((e) => e.id);
+    const mars = world.localEntries('mars');
+    expect(ids(mars.settlements)).toEqual(['jezero-colony']);
+    expect(ids(mars.events)).toEqual(['first-mars-landing', 'jezero-colony-founding']);
+    const earth = world.localEntries('earth');
+    expect(ids(earth.characters)).toEqual(['ines-okafor']);
+    expect(ids(earth.factions)).toEqual(['orbital-union']);
+    expect(ids(earth.probes)).toEqual(['lumen-1']);
+    expect(ids(earth.settlements)).toEqual([]); // Shackleton Base is on the Moon
+  });
+
   it('renders wikilinks with localized titles', async () => {
     const world = await loadWorldOrThrow(CONTENT_DIR);
     const html = world.renderHtml('mars', 'fr', (id) => `/fr/wiki/${id}/`);

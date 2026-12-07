@@ -48,6 +48,7 @@ const common = {
 };
 
 export const BODY_KINDS = ['star', 'planet', 'dwarf-planet', 'moon', 'asteroid', 'comet'] as const;
+export type BodyKind = (typeof BODY_KINDS)[number];
 
 /** Keplerian orbital elements around the parent body. */
 export const orbitSchema = z.strictObject({

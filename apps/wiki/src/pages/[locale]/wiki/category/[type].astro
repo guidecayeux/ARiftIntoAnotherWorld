@@ -1,0 +1,100 @@
+---
+import {
+  ENTRY_FOLDERS,
+  ENTRY_TYPES,
+  LOCALES,
+  type EntryType,
+  type Locale,
+} from '@arift/world-data';
+import BodyTree from '../../../../components/BodyTree.astro';
+import EntryItem from '../../../../components/EntryItem.astro';
+import { ui } from '../../../../i18n/ui.ts';
+import Base from '../../../../layouts/Base.astro';
+import { flatListing, settlementsByBody, starSystems } from '../../../../lib/catalog.ts';
+import { entryUrl, wikiUrl } from '../../../../lib/urls.ts';
+import { getWorld } from '../../../../lib/world.ts';
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((locale) =>
+    ENTRY_TYPES.map((type) => ({ params: { locale, type: ENTRY_FOLDERS[type] }, props: { type } })),
+  );
+}
+
+interface Props {
+  type: EntryType;
+}
+
+const locale = Astro.params.locale as Locale;
+const { type } = Astro.props;
+const t = ui[locale];
+const world = await getWorld();
+const isEmpty = world.list(type).length === 0;
+const systems = type === 'body' ? starSystems(world) : [];
+const [solarSystem, ...otherSystems] = systems;
+const settlementGroups = type === 'settlement' ? settlementsByBody(world) : [];
+const listing = type === 'body' || type === 'settlement' ? [] : flatListing(world, type, locale);
+---
+
+<Base locale={locale} title={t.types[type]}>
+  <p class="breadcrumb">
+    <a href={wikiUrl(locale)}>{t.nav.wiki}</a>
+  </p>
+  <h1>{t.types[type]}</h1>
+
+  {isEmpty && <p>{t.wiki.empty}</p>}
+
+  {solarSystem && (
+    <>
+      <ul class="entry-list">
+        <EntryItem world={world} locale={locale} entry={solarSystem.star} />
+      </ul>
+      {solarSystem.groups.map((group) => (
+        <section>
+          <h2>{t.kindsPlural[group.kind]}</h2>
+          <BodyTree world={world} locale={locale} nodes={group.nodes} />
+        </section>
+      ))}
+    </>
+  )}
+
+  {otherSystems.length > 0 && (
+    <section>
+      <h2>{t.wiki.otherStars}</h2>
+      <ul class="entry-list">
+        {otherSystems.map((system) => (
+          <EntryItem world={world} locale={locale} entry={system.star}>
+            {system.groups.map((group) => (
+              <BodyTree world={world} locale={locale} nodes={group.nodes} nested />
+            ))}
+          </EntryItem>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {settlementGroups.map(({ body, settlements }) => (
+    <section>
+      <h2>
+        <a href={entryUrl(locale, body.id)}>{world.title(body.id, locale)}</a>
+      </h2>
+      <ul class="entry-list">
+        {settlements.map((entry) => (
+          <EntryItem
+            world={world}
+            locale={locale}
+            entry={entry}
+            meta={String(entry.data.founded.year)}
+          />
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  {listing.length > 0 && (
+    <ul class="entry-list">
+      {listing.map(({ entry, meta }) => (
+        <EntryItem world={world} locale={locale} entry={entry} meta={meta} />
+      ))}
+    </ul>
+  )}
+</Base>

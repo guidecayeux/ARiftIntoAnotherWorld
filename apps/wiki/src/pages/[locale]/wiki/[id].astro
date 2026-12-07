@@ -1,10 +1,12 @@
 ---
 import { LOCALES, type Locale } from '@arift/world-data';
+import EntryItem from '../../../components/EntryItem.astro';
 import SampleBadge from '../../../components/SampleBadge.astro';
 import { ui } from '../../../i18n/ui.ts';
 import Base from '../../../layouts/Base.astro';
 import { explorerLinkFor, infobox } from '../../../lib/infobox.ts';
-import { entryUrl } from '../../../lib/urls.ts';
+import { formatFuzzyDate, type AnyEntry } from '@arift/world-data';
+import { categoryUrl, entryUrl } from '../../../lib/urls.ts';
 import { getWorld } from '../../../lib/world.ts';
 
 export async function getStaticPaths() {
@@ -22,18 +24,46 @@ const entry = world.require(id);
 const text = world.text(id, locale);
 const html = world.renderHtml(id, locale, (target) => entryUrl(locale, target));
 const rows = infobox(world, entry, locale, t);
+const explorerLink = explorerLinkFor(world, entry, locale);
+
+// "By place": what orbits this body and what is located on it.
+const local = entry.type === 'body' ? world.localEntries(id) : undefined;
+const year = (date: { year: number }) => String(date.year);
+const localGroups: { label: string; items: { entry: AnyEntry; meta?: string }[] }[] = local
+  ? [
+      { label: t.local.satellites, items: world.satellites(id).map((e) => ({ entry: e })) },
+      {
+        label: t.local.settlements,
+        items: local.settlements.map((e) => ({ entry: e, meta: year(e.data.founded) })),
+      },
+      {
+        label: t.local.events,
+        items: local.events.map((e) => ({ entry: e, meta: formatFuzzyDate(e.data.date, locale) })),
+      },
+      { label: t.local.characters, items: local.characters.map((e) => ({ entry: e })) },
+      { label: t.local.factions, items: local.factions.map((e) => ({ entry: e })) },
+      {
+        label: t.local.probes,
+        items: local.probes.map((e) => ({ entry: e, meta: year(e.data.launched) })),
+      },
+    ].filter((g) => g.items.length > 0)
+  : [];
+
+// Backlinks already listed under "On location" are not repeated.
+const shown = new Set(localGroups.flatMap((g) => g.items.map((item) => item.entry.id)));
 const backlinks = world
   .backlinks(id)
+  .filter((source) => !shown.has(source))
   .map((source) => ({ id: source, title: world.title(source, locale) }))
   .sort((a, b) => a.title.localeCompare(b.title, locale));
-
-const explorerLink = explorerLinkFor(world, entry, locale);
 ---
 
 <Base locale={locale} title={text.title}>
   <article class="entry">
     <header>
-      <p class="entry-type">{t.typeSingular[entry.type]}</p>
+      <p class="entry-type">
+        <a href={categoryUrl(locale, entry.type)}>{t.typeSingular[entry.type]}</a>
+      </p>
       <h1 lang={text.locale}>
         {text.title}
         {entry.data.sample && <SampleBadge locale={locale} />}
@@ -77,6 +107,22 @@ const explorerLink = explorerLinkFor(world, entry, locale);
     )}
 
     <div class="prose" lang={text.locale} set:html={html} />
+
+    {localGroups.length > 0 && (
+      <section class="local">
+        <h2>{t.local.heading}</h2>
+        {localGroups.map((group) => (
+          <>
+            <h3>{group.label}</h3>
+            <ul class="entry-list">
+              {group.items.map(({ entry: item, meta }) => (
+                <EntryItem world={world} locale={locale} entry={item} meta={meta} />
+              ))}
+            </ul>
+          </>
+        ))}
+      </section>
+    )}
 
     <footer class="backlinks">
       <h2>{t.backlinks}</h2>

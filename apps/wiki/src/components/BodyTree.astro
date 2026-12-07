@@ -1,0 +1,24 @@
+---
+import type { Locale, World } from '@arift/world-data';
+import type { BodyNode } from '../lib/catalog.ts';
+import EntryItem from './EntryItem.astro';
+
+interface Props {
+  world: World;
+  locale: Locale;
+  nodes: BodyNode[];
+  nested?: boolean;
+}
+
+const { world, locale, nodes, nested = false } = Astro.props;
+---
+
+<ul class:list={['entry-list', { 'entry-list--nested': nested }]}>
+  {nodes.map((node) => (
+    <EntryItem world={world} locale={locale} entry={node.entry}>
+      {node.children.length > 0 && (
+        <Astro.self world={world} locale={locale} nodes={node.children} nested />
+      )}
+    </EntryItem>
+  ))}
+</ul>

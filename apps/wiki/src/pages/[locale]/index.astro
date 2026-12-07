@@ -1,18 +1,14 @@
 ---
-import { ENTRY_TYPES, type Locale } from '@arift/world-data';
+import type { Locale } from '@arift/world-data';
+import TypeGrid from '../../components/TypeGrid.astro';
 import { ui } from '../../i18n/ui.ts';
 import Base from '../../layouts/Base.astro';
-import { getWorld } from '../../lib/world.ts';
 import { explorerUrl, localeParams, timelineUrl, wikiUrl } from '../../lib/urls.ts';
 
 export const getStaticPaths = localeParams;
 
 const locale = Astro.params.locale as Locale;
 const t = ui[locale];
-const world = await getWorld();
-const plural = new Intl.PluralRules(locale);
-const countLabel = (n: number) =>
-  `${n} ${t.home.entries[plural.select(n)] ?? t.home.entries.other}`;
 ---
 
 <Base locale={locale}>
@@ -32,14 +28,5 @@ const countLabel = (n: number) =>
       </a>
     </p>
   </section>
-  <ul class="type-grid">
-    {ENTRY_TYPES.map((type) => (
-      <li>
-        <a href={`${wikiUrl(locale)}#${type}`}>
-          <strong>{t.types[type]}</strong>
-          <span>{countLabel(world.list(type).length)}</span>
-        </a>
-      </li>
-    ))}
-  </ul>
+  <TypeGrid locale={locale} />
 </Base>

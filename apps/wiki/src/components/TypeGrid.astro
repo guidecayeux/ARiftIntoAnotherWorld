@@ -1,0 +1,28 @@
+---
+import { ENTRY_TYPES, type Locale } from '@arift/world-data';
+import { ui } from '../i18n/ui.ts';
+import { categoryUrl } from '../lib/urls.ts';
+import { getWorld } from '../lib/world.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+const world = await getWorld();
+const plural = new Intl.PluralRules(locale);
+const countLabel = (n: number) =>
+  `${n} ${t.home.entries[plural.select(n)] ?? t.home.entries.other}`;
+---
+
+<ul class="type-grid">
+  {ENTRY_TYPES.map((type) => (
+    <li>
+      <a href={categoryUrl(locale, type)}>
+        <strong>{t.types[type]}</strong>
+        <span>{countLabel(world.list(type).length)}</span>
+      </a>
+    </li>
+  ))}
+</ul>

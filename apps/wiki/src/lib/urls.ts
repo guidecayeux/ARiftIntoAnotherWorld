@@ -1,9 +1,20 @@
-import { LOCALES, type Locale } from '@arift/world-data';
+import {
+  ENTRY_FOLDERS,
+  ENTRY_TYPES,
+  LOCALES,
+  type EntryType,
+  type Locale,
+} from '@arift/world-data';
 
 export const localeParams = () => LOCALES.map((locale) => ({ params: { locale } }));
 
 export const homeUrl = (locale: Locale) => `/${locale}/`;
 export const wikiUrl = (locale: Locale) => `/${locale}/wiki/`;
+/** Category pages use the content folder name as slug (`/wiki/category/bodies/`). */
+export const categoryUrl = (locale: Locale, type: EntryType) =>
+  `/${locale}/wiki/category/${ENTRY_FOLDERS[type]}/`;
+export const typeFromSlug = (slug: string): EntryType | undefined =>
+  ENTRY_TYPES.find((type) => ENTRY_FOLDERS[type] === slug);
 export const entryUrl = (locale: Locale, id: string) => `/${locale}/wiki/${id}/`;
 export const timelineUrl = (locale: Locale) => `/${locale}/timeline/`;
 
