@@ -1,83 +1,81 @@
 # A Rift Into Another World
 
-Encyclopédie privée d'un univers de science-fiction « hard SF » : le système solaire vers **2526**.
-On s'y balade de planète en lune pour découvrir comment chacune a été conquise, et on suit les sondes
-envoyées vers les étoiles proches. Pas d'extraterrestres : l'humanité seule.
+A private encyclopedia for a hard science-fiction setting: the Solar System around **2526**.
+Travel from planet to moon to learn how each one was settled, and follow the probes sent to nearby
+stars. No aliens: humanity is alone.
 
-- **Encyclopédie** bilingue FR/EN, écrite en Markdown, avec wikilinks `[[id]]` et rétroliens.
-- **Chronologie** des événements, en dates terrestres (2026 → 2526).
-- **Explorateur 2D** : système solaire → planète et ses lunes → voisinage stellaire, avec un curseur
-  temporel qui fait apparaître les implantations et avancer les sondes.
+- **Encyclopedia** in French and English, written in Markdown, with `[[id]]` wikilinks and backlinks.
+- **Timeline** of events, using Earth dates (2026 → 2526).
+- **2D explorer**: Solar System → a planet and its moons → stellar neighbourhood, with a time slider
+  that brings settlements into existence and moves probes along their journey.
 
-## Démarrage
+## Getting started
 
-Prérequis : Node ≥ 24 et pnpm (`corepack enable pnpm`).
+Requirements: Node ≥ 24 and pnpm (`corepack enable pnpm`).
 
 ```sh
 pnpm install
 pnpm dev            # http://localhost:4321
 ```
 
-| Commande            | Rôle                                                                    |
-| ------------------- | ----------------------------------------------------------------------- |
-| `pnpm dev`          | Site en développement (le contenu est rechargé à chaque requête)        |
-| `pnpm build`        | Site statique dans `apps/wiki/dist` (échoue si le contenu est invalide) |
-| `pnpm preview`      | Sert le build                                                           |
-| `pnpm test`         | Tests Vitest (dont la validation du contenu réel)                       |
-| `pnpm lint`         | ESLint                                                                  |
-| `pnpm format`       | Prettier                                                                |
-| `pnpm typecheck`    | `tsc` / `astro check` sur tous les paquets                              |
-| `pnpm export:world` | Écrit le modèle du monde dans `dist/world.json`                         |
+| Command             | Purpose                                                           |
+| ------------------- | ----------------------------------------------------------------- |
+| `pnpm dev`          | Development server (content is reloaded on every request)         |
+| `pnpm build`        | Static site in `apps/wiki/dist` (fails if the content is invalid) |
+| `pnpm preview`      | Serves the build                                                  |
+| `pnpm test`         | Vitest tests (including validation of the real content)           |
+| `pnpm lint`         | ESLint                                                            |
+| `pnpm format`       | Prettier                                                          |
+| `pnpm typecheck`    | `tsc` / `astro check` on every package                            |
+| `pnpm export:world` | Writes the world model to `dist/world.json`                       |
 
 ## Architecture
 
 ```
-content/                 Le contenu (Markdown + YAML), source de vérité
-packages/world-data      Schémas, chargement, validation, rendu Markdown, export du modèle du monde
-packages/explorer-2d     Explorateur SVG sans framework ; ne lit que le modèle du monde
-apps/wiki                Site Astro bilingue (encyclopédie, chronologie, explorateur)
+content/                 The content (Markdown + YAML), the source of truth
+packages/world-data      Schemas, loading, validation, Markdown rendering, world-model export
+packages/explorer-2d     Framework-free SVG explorer; reads only the world model
+apps/wiki                Bilingual Astro site (encyclopedia, timeline, explorer)
 ```
 
-Le **modèle du monde** (`WorldModel`, défini dans
-[packages/world-data/src/model.ts](packages/world-data/src/model.ts)) est un JSON versionné qui
-contient les corps célestes avec leurs vrais éléments orbitaux, les implantations, les sondes et les
-événements datés. C'est le contrat entre le contenu et les explorateurs. Le site le publie sur
-`/world.json`. Un futur explorateur 3D (Three.js, Godot, Unity…) pourra le consommer sans toucher
-au wiki.
+The **world model** (`WorldModel`, defined in
+[packages/world-data/src/model.ts](packages/world-data/src/model.ts)) is a versioned JSON document
+holding celestial bodies with their real orbital elements, settlements, probes and dated events. It
+is the contract between the content and the explorers. The site serves it at `/world.json`. A
+future 3D explorer (Three.js, Godot, Unity…) can consume it without touching the wiki.
 
-L'explorateur 2D est volontairement schématique : distances compressées en échelle log, orbites
-circulaires. Les données gardent pourtant la vraie mécanique orbitale pour un rendu plus fidèle plus tard.
+The 2D explorer is deliberately schematic: distances are compressed on a log scale and orbits are
+drawn as circles. The data still keeps real orbital mechanics for more faithful rendering later.
 
-## Écrire du contenu
+## Writing content
 
-Chaque entrée est un dossier dont le nom est l'**identifiant** (kebab-case, unique tous types
-confondus) :
+Each entry is a folder named after its **id** (kebab-case, unique across all types):
 
 ```
 content/<type>/<id>/
-  entry.yaml   données structurées, indépendantes de la langue
-  fr.md        titre, résumé et texte en français
-  en.md        idem en anglais (facultatif : repli sur l'autre langue avec un bandeau)
+  entry.yaml   structured, language-independent data
+  fr.md        title, summary and text in French
+  en.md        same in English (optional: falls back to the other language with a notice)
 ```
 
-| Dossier        | Type                     | Champs principaux de `entry.yaml`                              |
+| Folder         | Type                     | Main `entry.yaml` fields                                       |
 | -------------- | ------------------------ | -------------------------------------------------------------- |
-| `bodies`       | Corps célestes           | `kind`, `parent`, `radiusKm`, `orbit` (képlérien) ou `stellar` |
-| `settlements`  | Implantations            | `kind`, `body`, `orbital`, `founded`, `abandoned`, `faction`   |
-| `probes`       | Sondes & vaisseaux       | `launched`, `origin`, `destination` (étoile), `cruiseSpeedC`   |
+| `bodies`       | Celestial bodies         | `kind`, `parent`, `radiusKm`, `orbit` (Keplerian) or `stellar` |
+| `settlements`  | Settlements              | `kind`, `body`, `orbital`, `founded`, `abandoned`, `faction`   |
+| `probes`       | Probes & ships           | `launched`, `origin`, `destination` (a star), `cruiseSpeedC`   |
 | `factions`     | Factions & organisations | `founded`, `dissolved`, `headquarters`                         |
-| `characters`   | Personnages              | `born`, `died`, `birthplace`, `faction`                        |
+| `characters`   | Characters               | `born`, `died`, `birthplace`, `faction`                        |
 | `technologies` | Technologies & concepts  | `introduced`                                                   |
-| `events`       | Événements (chronologie) | `date`, `end`, `related`                                       |
+| `events`       | Events (timeline)        | `date`, `end`, `related`                                       |
 
-Tous les types acceptent `tags: [...]` et `sample: true` (contenu d'exemple à remplacer). Les
-schémas exacts sont dans [packages/world-data/src/schemas.ts](packages/world-data/src/schemas.ts).
+Every type also accepts `tags: [...]` and `sample: true` (placeholder content to be replaced). The
+exact schemas live in [packages/world-data/src/schemas.ts](packages/world-data/src/schemas.ts).
 
-- **Dates** : `2187`, `2187-03` ou `2187-03-14` (calendrier grégorien).
-- **Liens** : `[[mars]]` affiche le titre localisé de l'entrée, `[[mars|la planète rouge]]` un
-  texte libre. Un lien vers une entrée inexistante fait échouer la validation.
-- **Fichier `.md`** : front matter `title` (obligatoire) et `summary`, puis le texte en Markdown (GFM).
-- **Réglages globaux** : `content/world.yaml` (bornes de la chronologie).
+- **Dates**: `2187`, `2187-03` or `2187-03-14` (Gregorian calendar).
+- **Links**: `[[mars]]` shows the entry's localized title; `[[mars|the red planet]]` shows custom
+  text. A link to a missing entry fails validation.
+- **`.md` files**: front matter with `title` (required) and `summary`, followed by Markdown (GFM).
+- **Global settings**: `content/world.yaml` (timeline bounds).
 
-La validation (`pnpm test` ou `pnpm build`) signale les champs invalides, les références cassées
-ou du mauvais type, les doublons d'identifiants et les dates incohérentes.
+Validation (`pnpm test` or `pnpm build`) reports invalid fields, broken or wrongly typed references,
+duplicate ids and inconsistent dates.

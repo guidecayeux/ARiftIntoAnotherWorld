@@ -4,6 +4,9 @@ Private, bilingual (FR/EN) worldbuilding site for a hard-SF setting: the real So
 2526, how each planet and moon was settled, and probes sent to nearby real stars. Humans only, no
 aliens. The user writes in French; reply in French.
 
+Write commit messages, code, comments and repository docs (README, CLAUDE.md) in English. Only the
+site content (`content/**/fr.md`) and French UI strings are in French.
+
 ## Layout
 
 - `content/`: the source of truth. One folder per entry, `content/<type-folder>/<id>/`, holding
