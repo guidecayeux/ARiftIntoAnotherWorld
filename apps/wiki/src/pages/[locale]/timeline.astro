@@ -1,0 +1,48 @@
+---
+import { formatFuzzyDate, type Locale } from '@arift/world-data';
+import SampleBadge from '../../components/SampleBadge.astro';
+import { ui } from '../../i18n/ui.ts';
+import Base from '../../layouts/Base.astro';
+import { entryUrl, explorerUrl, localeParams } from '../../lib/urls.ts';
+import { getWorld } from '../../lib/world.ts';
+
+export const getStaticPaths = localeParams;
+
+const locale = Astro.params.locale as Locale;
+const t = ui[locale];
+const world = await getWorld();
+const events = world.chronology().map((event) => ({
+  event,
+  text: world.text(event.id, locale),
+}));
+---
+
+<Base locale={locale} title={t.nav.timeline}>
+  <h1>{t.nav.timeline}</h1>
+  <p>{t.timelineIntro}</p>
+  <ol class="timeline">
+    {events.map(({ event, text }) => (
+      <li>
+        <a class="timeline-date" href={explorerUrl(locale, undefined, event.data.date.year)}>
+          <time datetime={event.data.date.iso}>{formatFuzzyDate(event.data.date, locale)}</time>
+        </a>
+        <div>
+          <a href={entryUrl(locale, event.id)} lang={text.locale}>
+            {text.title}
+          </a>
+          {event.data.sample && <SampleBadge locale={locale} />}
+          {event.data.related.length > 0 && (
+            <p class="related">
+              {event.data.related.map((id, i) => (
+                <>
+                  {i > 0 && ' · '}
+                  <a href={entryUrl(locale, id)}>{world.title(id, locale)}</a>
+                </>
+              ))}
+            </p>
+          )}
+        </div>
+      </li>
+    ))}
+  </ol>
+</Base>

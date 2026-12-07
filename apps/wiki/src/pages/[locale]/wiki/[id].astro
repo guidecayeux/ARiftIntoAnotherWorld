@@ -1,0 +1,96 @@
+---
+import { LOCALES, type Locale } from '@arift/world-data';
+import SampleBadge from '../../../components/SampleBadge.astro';
+import { ui } from '../../../i18n/ui.ts';
+import Base from '../../../layouts/Base.astro';
+import { explorerLinkFor, infobox } from '../../../lib/infobox.ts';
+import { entryUrl } from '../../../lib/urls.ts';
+import { getWorld } from '../../../lib/world.ts';
+
+export async function getStaticPaths() {
+  const world = await getWorld();
+  return LOCALES.flatMap((locale) =>
+    world.list().map((entry) => ({ params: { locale, id: entry.id } })),
+  );
+}
+
+const locale = Astro.params.locale as Locale;
+const id = Astro.params.id as string;
+const t = ui[locale];
+const world = await getWorld();
+const entry = world.require(id);
+const text = world.text(id, locale);
+const html = world.renderHtml(id, locale, (target) => entryUrl(locale, target));
+const rows = infobox(world, entry, locale, t);
+const backlinks = world
+  .backlinks(id)
+  .map((source) => ({ id: source, title: world.title(source, locale) }))
+  .sort((a, b) => a.title.localeCompare(b.title, locale));
+
+const explorerLink = explorerLinkFor(world, entry, locale);
+---
+
+<Base locale={locale} title={text.title}>
+  <article class="entry">
+    <header>
+      <p class="entry-type">{t.typeSingular[entry.type]}</p>
+      <h1 lang={text.locale}>
+        {text.title}
+        {entry.data.sample && <SampleBadge locale={locale} />}
+      </h1>
+      {text.summary && (
+        <p class="summary" lang={text.locale}>
+          {text.summary}
+        </p>
+      )}
+    </header>
+
+    {text.isFallback && (
+      <p class="notice" role="note">
+        {t.fallbackNotice} {t.localeNames[text.locale]}.
+      </p>
+    )}
+
+    {(rows.length > 0 || explorerLink) && (
+      <aside class="infobox">
+        <dl>
+          {rows.map((row) => (
+            <div>
+              <dt>{row.label}</dt>
+              <dd>
+                {row.values.map((value, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    {value.href ? <a href={value.href}>{value.text}</a> : value.text}
+                  </>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {explorerLink && (
+          <a class="button" href={explorerLink}>
+            {t.seeInExplorer}
+          </a>
+        )}
+      </aside>
+    )}
+
+    <div class="prose" lang={text.locale} set:html={html} />
+
+    <footer class="backlinks">
+      <h2>{t.backlinks}</h2>
+      {backlinks.length > 0 ? (
+        <ul>
+          {backlinks.map((b) => (
+            <li>
+              <a href={entryUrl(locale, b.id)}>{b.title}</a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>{t.noBacklinks}</p>
+      )}
+    </footer>
+  </article>
+</Base>

@@ -1,0 +1,10 @@
+sample: true
+kind: planet
+parent: sun
+radiusKm: 3389.5
+orbit:
+  semiMajorAxisKm: 227939366
+  eccentricity: 0.0934
+  periodDays: 686.98
+  inclinationDeg: 1.85
+  meanAnomalyDeg: 19.41

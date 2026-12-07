@@ -1,0 +1,21 @@
+import { LOCALES, type Locale } from '@arift/world-data';
+
+export const localeParams = () => LOCALES.map((locale) => ({ params: { locale } }));
+
+export const homeUrl = (locale: Locale) => `/${locale}/`;
+export const wikiUrl = (locale: Locale) => `/${locale}/wiki/`;
+export const entryUrl = (locale: Locale, id: string) => `/${locale}/wiki/${id}/`;
+export const timelineUrl = (locale: Locale) => `/${locale}/timeline/`;
+
+export function explorerUrl(locale: Locale, view?: string, year?: number): string {
+  const params = new URLSearchParams();
+  if (view) params.set('view', view);
+  if (year !== undefined) params.set('year', String(Math.floor(year)));
+  const query = params.toString();
+  return `/${locale}/explorer/${query ? `?${query}` : ''}`;
+}
+
+/** Same page in another locale (every page exists in every locale). */
+export function switchLocale(pathname: string, locale: Locale): string {
+  return pathname.replace(/^\/[a-z]{2}(?=\/|$)/, `/${locale}`);
+}

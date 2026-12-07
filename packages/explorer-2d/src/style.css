@@ -1,0 +1,220 @@
+/*
+ * Default theme for the 2D explorer. Override the custom properties on
+ * `.arift-explorer` (or an ancestor) to restyle it.
+ */
+.arift-explorer {
+  --explorer-bg: #05070d;
+  --explorer-fg: #d8e1f0;
+  --explorer-muted: #6b7a93;
+  --explorer-accent: #6ec3ff;
+  --explorer-orbit: rgb(110 195 255 / 0.18);
+  --explorer-star: #ffd36b;
+  --explorer-planet: #8fb3e8;
+  --explorer-moon: #b9c0cc;
+  --explorer-settlement: #7cf0b0;
+  --explorer-probe: #ff8f6b;
+  --explorer-panel-bg: rgb(15 20 32 / 0.92);
+  --explorer-radius: 8px;
+
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.75rem;
+  color: var(--explorer-fg);
+  background: var(--explorer-bg);
+  border-radius: var(--explorer-radius);
+  padding: 0.75rem;
+  font: inherit;
+}
+
+.arift-explorer__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.arift-explorer__toolbar > .arift-explorer__button:has(+ .arift-explorer__button)::after {
+  content: '›';
+  margin-inline-start: 0.5rem;
+  color: var(--explorer-muted);
+}
+
+.arift-explorer__spacer {
+  flex: 1;
+}
+
+.arift-explorer__button {
+  font: inherit;
+  color: var(--explorer-fg);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--explorer-radius);
+  padding: 0.25rem 0.6rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.arift-explorer__button:hover,
+.arift-explorer__button:focus-visible {
+  border-color: var(--explorer-accent);
+}
+
+.arift-explorer__button[aria-current='page'] {
+  color: var(--explorer-accent);
+}
+
+.arift-explorer__stage {
+  position: relative;
+  min-height: 0;
+}
+
+.arift-explorer__svg {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.arift-explorer__orbits circle,
+.arift-explorer__grid circle {
+  fill: none;
+  stroke: var(--explorer-orbit);
+  stroke-width: 1.5;
+}
+
+.arift-explorer__label,
+.arift-explorer__grid-label {
+  fill: var(--explorer-fg);
+  font-size: 22px;
+  pointer-events: none;
+  /* Dark halo so labels stay readable over bodies and orbits. */
+  paint-order: stroke;
+  stroke: var(--explorer-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.arift-explorer__grid-label {
+  fill: var(--explorer-muted);
+  font-size: 16px;
+}
+
+.arift-explorer__body circle {
+  fill: var(--explorer-planet);
+}
+
+.arift-explorer__body--star > circle {
+  fill: var(--explorer-star);
+}
+
+.arift-explorer__body--moon > circle,
+.arift-explorer__body--asteroid > circle,
+.arift-explorer__body--comet > circle {
+  fill: var(--explorer-moon);
+}
+
+.arift-explorer__badge circle {
+  fill: var(--explorer-settlement);
+}
+
+.arift-explorer__badge text {
+  fill: var(--explorer-bg);
+  font-size: 14px;
+  font-weight: 700;
+  stroke: none;
+}
+
+.arift-explorer__settlement rect {
+  fill: var(--explorer-settlement);
+}
+
+.arift-explorer__probe circle {
+  fill: var(--explorer-probe);
+}
+
+.arift-explorer__trajectory {
+  stroke: var(--explorer-probe);
+  stroke-dasharray: 6 6;
+  opacity: 0.5;
+}
+
+.arift-explorer__selectable {
+  cursor: pointer;
+  outline: none;
+}
+
+.arift-explorer__selectable:hover > :first-child,
+.arift-explorer__selectable:focus-visible > :first-child,
+.arift-explorer__selectable.is-selected > :first-child {
+  stroke: var(--explorer-accent);
+  stroke-width: 3;
+}
+
+.arift-explorer__panel {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  max-width: min(22rem, 90%);
+  padding: 1rem;
+  background: var(--explorer-panel-bg);
+  border: 1px solid var(--explorer-orbit);
+  border-radius: var(--explorer-radius);
+}
+
+.arift-explorer__panel h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.arift-explorer__panel p {
+  margin: 0 0 0.75rem;
+  color: var(--explorer-muted);
+}
+
+.arift-explorer__facts {
+  margin: 0 0 0.75rem;
+}
+
+.arift-explorer__fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.arift-explorer__fact dd {
+  margin: 0;
+}
+
+.arift-explorer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.arift-explorer__actions .arift-explorer__button {
+  border-color: var(--explorer-orbit);
+}
+
+.arift-explorer__timeline {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.arift-explorer__year {
+  display: grid;
+  grid-template-columns: auto 1fr 4ch;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.arift-explorer__year input {
+  accent-color: var(--explorer-accent);
+}
+
+.arift-explorer__event {
+  margin: 0;
+  color: var(--explorer-muted);
+  font-size: 0.9rem;
+  min-height: 1.4em;
+}

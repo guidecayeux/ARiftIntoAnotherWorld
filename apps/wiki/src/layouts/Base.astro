@@ -1,0 +1,66 @@
+---
+import { LOCALES, type Locale } from '@arift/world-data';
+import { ui } from '../i18n/ui.ts';
+import { explorerUrl, homeUrl, switchLocale, timelineUrl, wikiUrl } from '../lib/urls.ts';
+import '../styles/global.css';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  /** Use the full width of the page (explorer). */
+  wide?: boolean;
+}
+
+const { locale, title, wide = false } = Astro.props;
+const t = ui[locale];
+const path = Astro.url.pathname;
+const nav = [
+  { href: homeUrl(locale), label: t.nav.home },
+  { href: wikiUrl(locale), label: t.nav.wiki },
+  { href: timelineUrl(locale), label: t.nav.timeline },
+  { href: explorerUrl(locale), label: t.nav.explorer },
+];
+const isCurrent = (href: string) =>
+  href === homeUrl(locale) ? path === href : path.startsWith(href);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title ? `${title} · ${t.siteTitle}` : t.siteTitle}</title>
+    {LOCALES.filter((l) => l !== locale).map((l) => (
+      <link rel="alternate" hreflang={l} href={switchLocale(path, l)} />
+    ))}
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-title" href={homeUrl(locale)}>
+        {t.siteTitle}
+      </a>
+      <nav aria-label={t.siteTitle}>
+        {nav.map(({ href, label }) => (
+          <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>
+            {label}
+          </a>
+        ))}
+      </nav>
+      <div class="lang-switch">
+        {LOCALES.map((l) =>
+          l === locale ? (
+            <span aria-current="true">{l.toUpperCase()}</span>
+          ) : (
+            <a href={switchLocale(path, l)} hreflang={l} lang={l} title={ui[l].languageName}>
+              {l.toUpperCase()}
+            </a>
+          ),
+        )}
+      </div>
+    </header>
+    <main class:list={['site-main', { 'site-main--wide': wide }]}>
+      <slot />
+    </main>
+  </body>
+</html>

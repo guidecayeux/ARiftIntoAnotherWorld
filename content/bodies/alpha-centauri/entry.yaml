@@ -1,0 +1,7 @@
+sample: true
+kind: star
+radiusKm: 851000
+stellar:
+  distanceLy: 4.37
+  rightAscensionDeg: 219.9
+  declinationDeg: -60.83

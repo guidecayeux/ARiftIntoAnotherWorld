@@ -1,0 +1,9 @@
+sample: true
+kind: moon
+parent: mars
+radiusKm: 6.2
+orbit:
+  semiMajorAxisKm: 23463
+  eccentricity: 0.00033
+  periodDays: 1.263
+  inclinationDeg: 0.93

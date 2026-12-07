@@ -1,0 +1,56 @@
+---
+import type { Locale } from '@arift/world-data';
+import { ui } from '../../i18n/ui.ts';
+import Base from '../../layouts/Base.astro';
+import { localeParams } from '../../lib/urls.ts';
+
+export const getStaticPaths = localeParams;
+
+const locale = Astro.params.locale as Locale;
+const t = ui[locale];
+---
+
+<Base locale={locale} title={t.nav.explorer} wide>
+  <h1 class="visually-hidden">{t.nav.explorer}</h1>
+  <p class="explorer-intro">{t.explorerIntro}</p>
+  <div id="explorer" data-locale={locale} data-strings={JSON.stringify(t.explorer)}></div>
+</Base>
+
+<script>
+  import { createExplorer, type ExplorerView } from '@arift/explorer-2d';
+  import '@arift/explorer-2d/style.css';
+  import type { Locale, WorldModel } from '@arift/world-data/model';
+
+  const container = document.getElementById('explorer');
+  if (container) {
+    const locale = container.dataset.locale as Locale;
+    const model = (await fetch('/world.json').then((r) => r.json())) as WorldModel;
+    const params = new URLSearchParams(location.search);
+    const viewParam = params.get('view');
+    const yearParam = Number(params.get('year'));
+    const initialView: ExplorerView | undefined =
+      viewParam === 'neighborhood'
+        ? { kind: 'neighborhood' }
+        : viewParam && model.bodies.some((b) => b.id === viewParam)
+          ? { kind: 'system', center: viewParam }
+          : undefined;
+
+    const syncUrl = (view: ExplorerView, year: number) => {
+      const next = new URLSearchParams({
+        view: view.kind === 'neighborhood' ? 'neighborhood' : view.center,
+        year: String(Math.floor(year)),
+      });
+      history.replaceState(null, '', `?${next}`);
+    };
+
+    const explorer = createExplorer(container, model, {
+      locale,
+      strings: JSON.parse(container.dataset.strings ?? '{}'),
+      entryHref: (id) => `/${locale}/wiki/${id}/`,
+      ...(initialView && { initialView }),
+      ...(yearParam > 0 && { initialYear: yearParam }),
+      onViewChange: (view) => syncUrl(view, explorer.year),
+      onYearChange: (year) => syncUrl(explorer.view, year),
+    });
+  }
+</script>

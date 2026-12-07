@@ -1,0 +1,10 @@
+sample: true
+kind: moon
+parent: earth
+radiusKm: 1737.4
+orbit:
+  semiMajorAxisKm: 384399
+  eccentricity: 0.0549
+  periodDays: 27.3217
+  inclinationDeg: 5.145
+  meanAnomalyDeg: 135.27
