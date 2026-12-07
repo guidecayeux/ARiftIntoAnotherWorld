@@ -15,7 +15,7 @@ Requirements: Node ≥ 24 and pnpm (`corepack enable pnpm`).
 
 ```sh
 pnpm install
-pnpm dev            # http://localhost:4321
+pnpm dev            # http://127.0.0.1:4321
 ```
 
 | Command             | Purpose                                                           |
