@@ -62,15 +62,15 @@ content/<type>/<id>/
   en.md        same in English (optional: falls back to the other language with a notice)
 ```
 
-| Folder         | Type                     | Main `entry.yaml` fields                                       |
-| -------------- | ------------------------ | -------------------------------------------------------------- |
-| `bodies`       | Celestial bodies         | `kind`, `parent`, `radiusKm`, `orbit` (Keplerian) or `stellar` |
-| `settlements`  | Settlements              | `kind`, `body`, `orbital`, `founded`, `abandoned`, `faction`   |
-| `probes`       | Probes & ships           | `launched`, `origin`, `destination` (a star), `cruiseSpeedC`   |
-| `factions`     | Factions & organisations | `founded`, `dissolved`, `headquarters`                         |
-| `characters`   | Characters               | `born`, `died`, `birthplace`, `faction`                        |
-| `technologies` | Technologies & concepts  | `introduced`                                                   |
-| `events`       | Events (timeline)        | `date`, `end`, `related`                                       |
+| Folder         | Type                     | Main `entry.yaml` fields                                                   |
+| -------------- | ------------------------ | -------------------------------------------------------------------------- |
+| `bodies`       | Celestial bodies         | `kind`, `parent`, `radiusKm`, `orbit` (Keplerian) or `stellar`             |
+| `settlements`  | Settlements              | `kind`, `body`, `orbital`, `founded`, `abandoned`, `faction`, `population` |
+| `probes`       | Probes & ships           | `launched`, `origin`, `destination` (a star), `cruiseSpeedC`               |
+| `factions`     | Factions & organisations | `founded`, `dissolved`, `headquarters`                                     |
+| `characters`   | Characters               | `born`, `died`, `birthplace`, `faction`                                    |
+| `technologies` | Technologies & concepts  | `introduced`                                                               |
+| `events`       | Events (timeline)        | `date`, `end`, `related`                                                   |
 
 Every type also accepts `tags: [...]` and `sample: true` (placeholder content to be replaced). The
 exact schemas live in [packages/world-data/src/schemas.ts](packages/world-data/src/schemas.ts).
@@ -80,6 +80,8 @@ exact schemas live in [packages/world-data/src/schemas.ts](packages/world-data/s
   text. A link to a missing entry fails validation.
 - **`.md` files**: front matter with `title` (required) and `summary`, followed by Markdown (GFM).
 - **Global settings**: `content/world.yaml` (timeline bounds).
+- **Population**: `population: [{ date: 2100, count: 1200 }, …]`, censuses in chronological order.
+  Values in between are interpolated exponentially.
 
 Validation (`pnpm test` or `pnpm build`) reports invalid fields, broken or wrongly typed references,
 duplicate ids and inconsistent dates.

@@ -69,6 +69,30 @@ describe('loadWorld', () => {
     ]);
   });
 
+  it('checks the order of population censuses', async () => {
+    const dir = await fixture({
+      ...SUN,
+      'settlements/base/entry.yaml': [
+        'kind: base',
+        'body: sun',
+        'founded: 2040',
+        'abandoned: 2090',
+        'population:',
+        '  - { date: 2030, count: 5 }',
+        '  - { date: 2060, count: 50 }',
+        '  - { date: 2050, count: 20 }',
+        '  - { date: 2100, count: 0 }',
+      ].join('\n'),
+      'settlements/base/en.md': '---\ntitle: Base\n---\n',
+    });
+    const { issues } = await loadWorld(dir);
+    expect(issues.map((i) => i.message)).toEqual([
+      'population: 2030 is before the founding (2040)',
+      'population: 2050 must come after 2060',
+      'population: 2100 is after the abandonment (2090)',
+    ]);
+  });
+
   it('rejects duplicate ids across types and missing texts', async () => {
     const dir = await fixture({
       ...SUN,

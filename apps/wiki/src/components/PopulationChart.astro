@@ -1,0 +1,95 @@
+---
+import { populationAt, type Locale, type ModelSettlement } from '@arift/world-data';
+import { ui } from '../i18n/ui.ts';
+
+interface Props {
+  locale: Locale;
+  settlement: ModelSettlement;
+}
+
+const { locale, settlement } = Astro.props;
+const t = ui[locale];
+const points = settlement.population;
+const number = new Intl.NumberFormat(locale);
+const compact = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
+
+// Geometry (viewBox units). The curve is sampled from `populationAt`, so it follows the same
+// exponential interpolation as every other consumer of the model.
+const W = 640;
+const H = 220;
+const pad = { top: 16, right: 16, bottom: 28, left: 56 };
+const first = points[0]!;
+const last = points[points.length - 1]!;
+const x0 = first.date.year;
+const x1 = Math.max(last.date.year, x0 + 1);
+const max = Math.max(...points.map((p) => p.count), 1);
+const yTicks = niceTicks(max);
+const yMax = yTicks[yTicks.length - 1]!;
+const sx = (year: number) => pad.left + ((year - x0) / (x1 - x0)) * (W - pad.left - pad.right);
+const sy = (count: number) => H - pad.bottom - (count / yMax) * (H - pad.top - pad.bottom);
+
+const samples = Array.from({ length: 121 }, (_, i) => x0 + ((x1 - x0) * i) / 120);
+const path = samples
+  .map((year, i) => {
+    const count = populationAt(settlement, Math.min(year, x1 - 1e-6)) ?? 0;
+    return `${i ? 'L' : 'M'}${sx(year).toFixed(1)},${sy(count).toFixed(1)}`;
+  })
+  .join('');
+const xTicks = niceTicks(x1 - x0)
+  .map((d) => x0 + d)
+  .filter((y) => y <= x1);
+
+function niceTicks(span: number): number[] {
+  const step = 10 ** Math.floor(Math.log10(span / 4));
+  const nice = [1, 2, 5, 10].map((m) => m * step).find((s) => span / s <= 5) ?? step * 10;
+  return Array.from({ length: Math.ceil(span / nice) + 1 }, (_, i) => i * nice);
+}
+---
+
+<figure class="population-chart">
+  <figcaption>{t.population.chartTitle}</figcaption>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.population.chartTitle}>
+    <g class="population-chart__grid">
+      {yTicks.map((tick) => (
+        <>
+          <line x1={pad.left} x2={W - pad.right} y1={sy(tick)} y2={sy(tick)} />
+          <text x={pad.left - 8} y={sy(tick) + 4} text-anchor="end">
+            {compact.format(tick)}
+          </text>
+        </>
+      ))}
+      {xTicks.map((tick) => (
+        <text x={sx(tick)} y={H - 8} text-anchor="middle">
+          {Math.round(tick)}
+        </text>
+      ))}
+    </g>
+    <path class="population-chart__line" d={path} />
+    {points.map((p) => (
+      <g class="population-chart__point">
+        <title>{`${p.date.iso} : ${number.format(p.count)}`}</title>
+        <circle class="population-chart__hit" cx={sx(p.date.year)} cy={sy(p.count)} r="12" />
+        <circle cx={sx(p.date.year)} cy={sy(p.count)} r="4" />
+      </g>
+    ))}
+  </svg>
+  <details>
+    <summary>{t.population.table}</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{t.fields.date}</th>
+          <th scope="col">{t.fields.population}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {points.map((p) => (
+          <tr>
+            <td>{p.date.iso}</td>
+            <td>{number.format(p.count)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</figure>

@@ -1,6 +1,7 @@
 ---
 import { LOCALES, type Locale } from '@arift/world-data';
 import EntryItem from '../../../components/EntryItem.astro';
+import PopulationChart from '../../../components/PopulationChart.astro';
 import SampleBadge from '../../../components/SampleBadge.astro';
 import { ui } from '../../../i18n/ui.ts';
 import Base from '../../../layouts/Base.astro';
@@ -25,6 +26,7 @@ const text = world.text(id, locale);
 const html = world.renderHtml(id, locale, (target) => entryUrl(locale, target));
 const rows = infobox(world, entry, locale, t);
 const explorerLink = explorerLinkFor(world, entry, locale);
+const populated = world.toModel().settlements.find((s) => s.id === id && s.population.length > 0);
 
 // "By place": what orbits this body and what is located on it.
 const local = entry.type === 'body' ? world.localEntries(id) : undefined;
@@ -107,6 +109,8 @@ const backlinks = world
     )}
 
     <div class="prose" lang={text.locale} set:html={html} />
+
+    {populated && <PopulationChart locale={locale} settlement={populated} />}
 
     {localGroups.length > 0 && (
       <section class="local" data-pagefind-ignore>

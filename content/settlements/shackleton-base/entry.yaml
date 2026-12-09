@@ -3,3 +3,8 @@ kind: base
 body: moon
 founded: 2041-07
 faction: orbital-union
+population:
+  - { date: 2041-07, count: 6 }
+  - { date: 2060, count: 120 }
+  - { date: 2150, count: 8500 }
+  - { date: 2400, count: 64000 }

@@ -58,6 +58,7 @@ export class World {
   readonly #entries = new Map<string, AnyEntry>();
   readonly #references = new Map<string, Reference[]>();
   readonly #backlinks = new Map<string, Set<string>>();
+  #model: WorldModel | undefined;
 
   constructor(settings: WorldSettings, entries: readonly AnyEntry[]) {
     this.settings = settings;
@@ -165,8 +166,12 @@ export class World {
     );
   }
 
-  /** Engine-agnostic JSON snapshot for explorers (2D now, 3D later). */
+  /** Engine-agnostic JSON snapshot for explorers (2D now, 3D later). Computed once. */
   toModel(): WorldModel {
+    return (this.#model ??= this.#buildModel());
+  }
+
+  #buildModel(): WorldModel {
     const localized = (entry: AnyEntry, pick: (t: LocalizedText) => string | undefined) => {
       const result: LocalizedString = {};
       for (const locale of LOCALES) {
@@ -218,6 +223,10 @@ export class World {
         founded: toModelDate(data.founded),
         abandoned: data.abandoned ? toModelDate(data.abandoned) : null,
         faction: data.faction ?? null,
+        population: data.population.map(({ date, count }) => ({
+          date: toModelDate(date),
+          count,
+        })),
       })),
       probes: this.list('probe').map(({ id, data }) => {
         const distanceLy = this.#distanceLy(data.destination);

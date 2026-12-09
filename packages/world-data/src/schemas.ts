@@ -105,6 +105,12 @@ export const SETTLEMENT_KINDS = [
   'habitat',
 ] as const;
 
+/** A population census: how many people lived in a settlement at a date. */
+export const populationPointSchema = z.strictObject({
+  date: fuzzyDateSchema,
+  count: z.number().int().min(0),
+});
+
 export const settlementSchema = z.strictObject({
   ...common,
   kind: z.enum(SETTLEMENT_KINDS),
@@ -114,6 +120,8 @@ export const settlementSchema = z.strictObject({
   founded: fuzzyDateSchema,
   abandoned: fuzzyDateSchema.optional(),
   faction: idSchema.optional(),
+  /** Censuses in chronological order; values in between are interpolated. */
+  population: z.array(populationPointSchema).default([]),
 });
 
 export const probeSchema = z.strictObject({

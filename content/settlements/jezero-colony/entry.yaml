@@ -3,3 +3,10 @@ kind: colony
 body: mars
 founded: 2068
 faction: orbital-union
+population:
+  - { date: 2068, count: 24 }
+  - { date: 2080, count: 310 }
+  - { date: 2120, count: 12000 }
+  - { date: 2250, count: 480000 }
+  - { date: 2400, count: 2100000 }
+  - { date: 2520, count: 3400000 }

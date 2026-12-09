@@ -59,6 +59,11 @@ export interface ModelBody {
   stellar: ModelStellar | null;
 }
 
+export interface ModelPopulationPoint {
+  date: ModelDate;
+  count: number;
+}
+
 export interface ModelSettlement {
   id: string;
   kind: 'city' | 'colony' | 'base' | 'outpost' | 'station' | 'habitat';
@@ -67,6 +72,8 @@ export interface ModelSettlement {
   founded: ModelDate;
   abandoned: ModelDate | null;
   faction: string | null;
+  /** Censuses in chronological order (possibly empty). See `populationAt`. */
+  population: ModelPopulationPoint[];
 }
 
 export interface ModelProbe {
@@ -99,4 +106,29 @@ export interface WorldModel {
   settlements: ModelSettlement[];
   probes: ModelProbe[];
   events: ModelEvent[];
+}
+
+/**
+ * Population of a settlement at a fractional year: 0 outside its lifetime, null when unknown
+ * (no census yet), the last census after the last one, and in between an exponential
+ * interpolation (linear when either census is zero), which matches how populations grow.
+ */
+export function populationAt(
+  settlement: Pick<ModelSettlement, 'founded' | 'abandoned' | 'population'>,
+  year: number,
+): number | null {
+  const { founded, abandoned, population } = settlement;
+  if (year < founded.year || (abandoned && year >= abandoned.year)) return 0;
+  const after = population.findIndex((p) => p.date.year > year);
+  if (after === 0) return null;
+  const before = population[(after === -1 ? population.length : after) - 1];
+  if (!before) return null;
+  const next = after === -1 ? undefined : population[after];
+  if (!next) return before.count;
+  const t = (year - before.date.year) / (next.date.year - before.date.year);
+  const value =
+    before.count > 0 && next.count > 0
+      ? before.count * (next.count / before.count) ** t
+      : before.count + (next.count - before.count) * t;
+  return Math.round(value);
 }

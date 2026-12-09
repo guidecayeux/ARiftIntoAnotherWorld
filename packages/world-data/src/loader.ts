@@ -167,9 +167,23 @@ export function validateWorld(world: World): ContentIssue[] {
       if (from && to && compareFuzzyDates(to, from) < 0) report(`${label} is before its start`);
     };
     switch (entry.type) {
-      case 'settlement':
-        ordered(entry.data.founded, entry.data.abandoned, 'abandoned');
+      case 'settlement': {
+        const { founded, abandoned, population } = entry.data;
+        ordered(founded, abandoned, 'abandoned');
+        population.forEach(({ date }, i) => {
+          const previous = population[i - 1];
+          if (previous && compareFuzzyDates(date, previous.date) <= 0) {
+            report(`population: ${date.iso} must come after ${previous.date.iso}`);
+          }
+          if (compareFuzzyDates(date, founded) < 0) {
+            report(`population: ${date.iso} is before the founding (${founded.iso})`);
+          }
+          if (abandoned && compareFuzzyDates(date, abandoned) > 0) {
+            report(`population: ${date.iso} is after the abandonment (${abandoned.iso})`);
+          }
+        });
         break;
+      }
       case 'faction':
         ordered(entry.data.founded, entry.data.dissolved, 'dissolved');
         break;

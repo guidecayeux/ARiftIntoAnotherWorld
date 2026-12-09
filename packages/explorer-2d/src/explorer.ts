@@ -2,7 +2,13 @@
  * DOM/SVG explorer. Reads only the world model JSON, so it can be swapped for
  * (or coexist with) a 3D explorer consuming the same model.
  */
-import type { Locale, LocalizedString, ModelEntry, WorldModel } from '@arift/world-data/model';
+import {
+  populationAt,
+  type Locale,
+  type LocalizedString,
+  type ModelEntry,
+  type WorldModel,
+} from '@arift/world-data/model';
 import { neighborhoodLayout, systemLayout, type ProbeStatus, type SystemNode } from './layout.ts';
 
 export type ExplorerView = { kind: 'system'; center: string } | { kind: 'neighborhood' };
@@ -16,6 +22,7 @@ export interface ExplorerStrings {
   close: string;
   activeSettlements: string;
   founded: string;
+  population: string;
   launched: string;
   arrival: string;
   lightYears: string;
@@ -32,6 +39,7 @@ export const DEFAULT_STRINGS: ExplorerStrings = {
   close: 'Close',
   activeSettlements: 'Active settlements',
   founded: 'Founded',
+  population: 'Population',
   launched: 'Launched',
   arrival: 'Arrival',
   lightYears: 'ly',
@@ -233,7 +241,9 @@ export function createExplorer(
     const settlements = svg('g', { class: 'arift-explorer__settlements' });
     for (const { settlement, position } of layout.settlements) {
       const g = svg('g', { class: 'arift-explorer__settlement' });
-      const s = 7;
+      // Marker size grows with the log of the population (7 when unknown).
+      const population = populationAt(settlement, year);
+      const s = population === null ? 7 : Math.min(14, 5 + Math.log10(population + 1) * 1.4);
       g.append(
         svg('rect', {
           x: position.x - s,
@@ -318,7 +328,13 @@ export function createExplorer(
       const count = systemLayout(model, body.id, year, { extent: EXTENT }).center.settlementCount;
       facts.append(fact(strings.activeSettlements, String(count)));
     }
-    if (settlement) facts.append(fact(strings.founded, settlement.founded.iso));
+    if (settlement) {
+      facts.append(fact(strings.founded, settlement.founded.iso));
+      const population = populationAt(settlement, year);
+      if (population !== null) {
+        facts.append(fact(strings.population, numberFormat.format(population)));
+      }
+    }
     if (probe) {
       const state = neighborhoodLayout(model, year, { extent: EXTENT }).probes.find(
         (p) => p.probe.id === id,

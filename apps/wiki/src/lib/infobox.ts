@@ -69,6 +69,14 @@ export function infobox(world: World, entry: AnyEntry, locale: Locale, t: UiStri
       add(t.fields.founded, ...date(data.founded));
       add(t.fields.abandoned, ...date(data.abandoned));
       add(t.fields.faction, ...ref(data.faction));
+      const census = data.population[data.population.length - 1];
+      if (census) {
+        const count = new Intl.NumberFormat(locale, {
+          notation: 'compact',
+          maximumFractionDigits: 1,
+        }).format(census.count);
+        add(t.fields.population, { text: `${count} (${t.population.census} ${census.date.iso})` });
+      }
       break;
     }
     case 'probe': {
