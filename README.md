@@ -30,6 +30,7 @@ pnpm dev            # http://127.0.0.1:4321
 | `pnpm format`       | Prettier                                                                           |
 | `pnpm typecheck`    | `tsc` / `astro check` on every package                                             |
 | `pnpm export:world` | Writes the world model to `dist/world.json` and its JSON Schema                    |
+| `pnpm new`          | Creates an entry from a template (see below)                                       |
 
 ## Architecture
 
@@ -90,6 +91,15 @@ exact schemas live in [packages/world-data/src/schemas.ts](packages/world-data/s
   `body` and its parent (`body: moon` + `lagrange: L5` is the Earth–Moon L5).
 - **Population**: `population: [{ date: 2100, count: 1200 }, …]`, censuses in chronological order.
   Values in between are interpolated exponentially.
+
+To start an entry, run `pnpm new <type> <id>` (type name or folder, e.g. `settlement` or
+`settlements`). Options: `--title "Title"` and `--set key=value` (repeatable) to fill fields:
+
+```sh
+pnpm new settlement ceres-station --title "Station Cérès" --set body=ceres --set founded=2210
+```
+
+Required fields left as `TODO` are reported by validation until they are filled in.
 
 Validation (`pnpm test` or `pnpm build`) reports invalid fields, broken or wrongly typed references,
 duplicate ids and inconsistent dates.

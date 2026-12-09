@@ -10,7 +10,8 @@
   },
   "scripts": {
     "export": "tsx src/cli/export.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "new": "tsx src/cli/new.ts"
   },
   "dependencies": {
     "rehype-stringify": "^10.0.1",

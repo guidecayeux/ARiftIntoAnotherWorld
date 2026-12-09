@@ -11,6 +11,7 @@
     "build": "pnpm --filter @arift/wiki build",
     "preview": "pnpm --filter @arift/wiki preview",
     "export:world": "pnpm --filter @arift/world-data export",
+    "new": "pnpm --filter @arift/world-data new",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",

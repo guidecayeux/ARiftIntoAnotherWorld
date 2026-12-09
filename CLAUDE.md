@@ -13,7 +13,8 @@ site content (`content/**/fr.md`) and French UI strings are in French.
   `entry.yaml` (language-independent data) and `fr.md` / `en.md` (title, summary, Markdown body).
 - `packages/world-data`: zod schemas (`schemas.ts`), loader and cross-entry validation
   (`loader.ts`), the `World` query API (`world.ts`), Markdown and wikilinks (`markdown.ts`), and the
-  `WorldModel` JSON contract (`model.ts`) and its zod/JSON Schema mirror (`model-schema.ts`).
+  `WorldModel` JSON contract (`model.ts`), its zod/JSON Schema mirror (`model-schema.ts`), and
+  entry templates for `pnpm new` (`scaffold.ts`).
 - `packages/explorer-2d`: framework-free SVG explorer. Pure layout lives in `layout.ts` (keep it
   DOM-free and tested); DOM code lives in `explorer.ts`. It must only depend on
   `@arift/world-data/model` types, never on the loader.
@@ -30,9 +31,9 @@ site content (`content/**/fr.md`) and French UI strings are in French.
   fails otherwise).
 - Store real physical data (orbital elements, star coordinates) in content. Any visual compression
   belongs in renderers only.
-- New entry type or field: update `schemas.ts` (and `REFERENCE_FIELDS` for references), `model.ts`
-  and `model-schema.ts` if explorers need it, `apps/wiki/src/lib/infobox.ts`, and both locales in
-  `ui.ts`.
+- New entry type or field: update `schemas.ts` (and `REFERENCE_FIELDS` for references), the
+  template in `scaffold.ts`, `model.ts` and `model-schema.ts` if explorers need it,
+  `apps/wiki/src/lib/infobox.ts`, and both locales in `ui.ts`.
 - Ids are kebab-case and unique across all types. Wikilinks use ids: `[[id]]` or `[[id|label]]`.
 - Every UI string exists in both `fr` and `en`.
 - Packages are consumed as TypeScript source (no build step). Imports use explicit `.ts` extensions.
@@ -40,6 +41,6 @@ site content (`content/**/fr.md`) and French UI strings are in French.
 
 ## Commands
 
-`pnpm dev`, `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm export:world`.
-Search needs a build: `pnpm build && pnpm preview`.
+`pnpm dev`, `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm export:world`,
+`pnpm new <type> <id>`. Search needs a build: `pnpm build && pnpm preview`.
 Run `pnpm test && pnpm lint && pnpm typecheck && pnpm build` before committing.
