@@ -7,7 +7,7 @@ import { ui } from '../../../i18n/ui.ts';
 import Base from '../../../layouts/Base.astro';
 import { explorerLinkFor, infobox } from '../../../lib/infobox.ts';
 import { formatFuzzyDate, type AnyEntry } from '@arift/world-data';
-import { categoryUrl, entryUrl } from '../../../lib/urls.ts';
+import { categoryUrl, entryUrl, graphUrl } from '../../../lib/urls.ts';
 import { getWorld } from '../../../lib/world.ts';
 
 export async function getStaticPaths() {
@@ -141,6 +141,9 @@ const backlinks = world
       ) : (
         <p>{t.noBacklinks}</p>
       )}
+      <p>
+        <a href={graphUrl(locale, id)}>{t.graph.open}</a>
+      </p>
     </footer>
   </article>
 </Base>

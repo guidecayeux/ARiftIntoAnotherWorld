@@ -7,7 +7,7 @@ stars. No aliens: humanity is alone.
 - **Encyclopedia** in French and English, written in Markdown, with `[[id]]` wikilinks and backlinks.
 - **Timeline** of events, using Earth dates (2026 → 2526), and a **year-by-year** page showing
   what exists and what has just happened in any year.
-- **Full-text search** (Pagefind, per language).
+- **Full-text search** (Pagefind, per language) and a **relationship graph** of every entry.
 - **2D explorer**: Solar System → a planet and its moons → stellar neighbourhood, with a time slider
   that brings settlements into existence and moves probes along their journey.
 

@@ -97,6 +97,19 @@ export interface WorldSnapshot {
   technologies: Entry<'technology'>[];
 }
 
+export interface GraphEdge {
+  /** Ids of the two entries, sorted (edges are undirected). */
+  source: string;
+  target: string;
+  /** How they are linked: field names, and `link` for wikilinks (either direction). */
+  via: string[];
+}
+
+export interface WorldGraph {
+  nodes: { id: string; type: EntryType }[];
+  edges: GraphEdge[];
+}
+
 const toModelDate = (date: FuzzyDate): ModelDate => ({ iso: date.iso, year: toDecimalYear(date) });
 const J2000 = 2000;
 
@@ -163,6 +176,28 @@ export class World {
   /** Ids of entries that reference `id`, sorted. */
   backlinks(id: string): string[] {
     return [...(this.#backlinks.get(id) ?? [])].sort();
+  }
+
+  /** Every entry and the references between them, merged into undirected edges. */
+  graph(): WorldGraph {
+    const edges = new Map<string, GraphEdge>();
+    for (const [from, refs] of this.#references) {
+      for (const { via, target } of refs) {
+        if (target === from || !this.#entries.has(target)) continue;
+        const [a, b] = [from, target].sort() as [string, string];
+        const key = `${a}\u0000${b}`;
+        const edge = edges.get(key) ?? { source: a, target: b, via: [] };
+        const label = via ?? 'link';
+        if (!edge.via.includes(label)) edge.via.push(label);
+        edges.set(key, edge);
+      }
+    }
+    return {
+      nodes: this.list().map(({ id, type }) => ({ id, type })),
+      edges: [...edges.values()].sort(
+        (x, y) => x.source.localeCompare(y.source) || x.target.localeCompare(y.target),
+      ),
+    };
   }
 
   /** Bodies (and belts) around `bodyId`, closest first. */

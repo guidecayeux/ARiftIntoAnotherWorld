@@ -540,3 +540,114 @@ h2 {
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+
+/* Relationship graph ------------------------------------------------------ */
+
+.graph-intro {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.graph {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 48rem) {
+  .graph {
+    grid-template-columns: 1fr;
+  }
+}
+
+.graph-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+
+.graph-legend legend {
+  color: var(--muted);
+  padding-inline: 0.25rem;
+}
+
+.graph-legend label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.graph-legend .button {
+  margin-top: 0.5rem;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.graph-canvas {
+  display: block;
+  width: 100%;
+  height: min(75vh, 50rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #05070d;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.graph-canvas:active {
+  cursor: grabbing;
+}
+
+.graph-edges line {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+
+.graph-node path {
+  stroke: #05070d;
+  stroke-width: 2;
+}
+
+.graph-node text {
+  fill: var(--fg);
+  font-size: 11px;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: #05070d;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.graph-node:focus-visible {
+  outline: none;
+}
+
+.graph-node:focus-visible path,
+.graph-node.is-active path {
+  stroke: var(--fg);
+}
+
+.has-highlight .graph-node:not(.is-active, .is-near) {
+  opacity: 0.2;
+}
+
+.has-highlight .graph-edges line {
+  opacity: 0.08;
+}
+
+.has-highlight .graph-edges line.is-near {
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0.9;
+}

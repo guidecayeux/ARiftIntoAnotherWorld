@@ -116,6 +116,15 @@ const fr = {
   fallbackNotice: 'Cette page n’est pas encore traduite en français. Voici la version',
   localeNames: { fr: 'française', en: 'anglaise' } satisfies Record<Locale, string>,
   seeInExplorer: 'Voir dans l’explorateur',
+  graph: {
+    title: 'Graphe des relations',
+    intro:
+      'Chaque fiche et les liens qui la relient aux autres (champs structurés et liens dans le texte). Survolez un nœud pour voir ses voisins, molette pour zoomer, glisser pour vous déplacer.',
+    legend: 'Types affichés',
+    reset: 'Réinitialiser',
+    wikilink: 'lien',
+    open: 'Voir dans le graphe',
+  },
   year: {
     title: 'Le monde en {year}',
     intro: 'Choisissez une année pour voir ce qui existe et ce qui vient de se passer.',
@@ -299,6 +308,15 @@ const en: UiStrings = {
   fallbackNotice: 'This page has not been translated into English yet. Showing the version in',
   localeNames: { fr: 'French', en: 'English' },
   seeInExplorer: 'Show in the explorer',
+  graph: {
+    title: 'Relationship graph',
+    intro:
+      'Every entry and the links between them (structured fields and links in the text). Hover a node to see its neighbours, scroll to zoom, drag to pan.',
+    legend: 'Types shown',
+    reset: 'Reset',
+    wikilink: 'link',
+    open: 'Show in the graph',
+  },
   year: {
     title: 'The world in {year}',
     intro: 'Pick a year to see what exists and what has just happened.',

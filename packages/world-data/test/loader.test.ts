@@ -155,6 +155,17 @@ describe('World', () => {
     expect(ids(earth.settlements)).toEqual([]); // Shackleton Base is on the Moon
   });
 
+  it('builds an undirected graph of references', async () => {
+    const world = await loadWorldOrThrow(CONTENT_DIR);
+    const { nodes, edges } = world.graph();
+    expect(nodes).toHaveLength(world.list().length);
+    const edge = (a: string, b: string) =>
+      edges.find((e) => e.source === [a, b].sort()[0] && e.target === [a, b].sort()[1]);
+    expect(edge('mars', 'phobos')?.via.sort()).toEqual(['link', 'parent']);
+    expect(edge('jezero-colony', 'mars')?.via).toContain('body');
+    expect(new Set(edges.map((e) => `${e.source}>${e.target}`)).size).toBe(edges.length);
+  });
+
   it('renders wikilinks with localized titles', async () => {
     const world = await loadWorldOrThrow(CONTENT_DIR);
     const html = world.renderHtml('mars', 'fr', (id) => `/fr/wiki/${id}/`);

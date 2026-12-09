@@ -20,6 +20,9 @@ export const timelineUrl = (locale: Locale) => `/${locale}/timeline/`;
 /** The world in a given year, or the year picker. */
 export const yearUrl = (locale: Locale, year?: number) =>
   year === undefined ? `/${locale}/year/` : `/${locale}/year/${year}/`;
+/** Relationship graph, optionally focused on an entry. */
+export const graphUrl = (locale: Locale, focus?: string) =>
+  `/${locale}/graph/${focus ? `?${new URLSearchParams({ focus })}` : ''}`;
 export const searchUrl = (locale: Locale) => `/${locale}/search/`;
 
 export function explorerUrl(locale: Locale, view?: string, year?: number): string {

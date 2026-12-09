@@ -3,7 +3,7 @@ import type { Locale } from '@arift/world-data';
 import TypeGrid from '../../../components/TypeGrid.astro';
 import { ui } from '../../../i18n/ui.ts';
 import Base from '../../../layouts/Base.astro';
-import { localeParams } from '../../../lib/urls.ts';
+import { graphUrl, localeParams } from '../../../lib/urls.ts';
 
 export const getStaticPaths = localeParams;
 
@@ -15,4 +15,9 @@ const t = ui[locale];
   <h1>{t.nav.wiki}</h1>
   <p>{t.wiki.intro}</p>
   <TypeGrid locale={locale} />
+  <p>
+    <a class="button" href={graphUrl(locale)}>
+      {t.graph.title}
+    </a>
+  </p>
 </Base>
