@@ -11,9 +11,9 @@ export const getStaticPaths = localeParams;
 const locale = Astro.params.locale as Locale;
 const t = ui[locale];
 const world = await getWorld();
-const events = world.chronology().map((event) => ({
-  event,
-  text: world.text(event.id, locale),
+const milestones = world.chronology().map((milestone) => ({
+  milestone,
+  text: world.text(milestone.entry.id, locale),
 }));
 ---
 
@@ -21,26 +21,17 @@ const events = world.chronology().map((event) => ({
   <h1>{t.nav.timeline}</h1>
   <p>{t.timelineIntro}</p>
   <ol class="timeline">
-    {events.map(({ event, text }) => (
+    {milestones.map(({ milestone: { kind, date, entry }, text }) => (
       <li>
-        <a class="timeline-date" href={explorerUrl(locale, undefined, event.data.date.year)}>
-          <time datetime={event.data.date.iso}>{formatFuzzyDate(event.data.date, locale)}</time>
+        <a class="timeline-date" href={explorerUrl(locale, undefined, date.year)}>
+          <time datetime={date.iso}>{formatFuzzyDate(date, locale)}</time>
         </a>
         <div>
-          <a href={entryUrl(locale, event.id)} lang={text.locale}>
+          <a href={entryUrl(locale, entry.id)} lang={text.locale}>
             {text.title}
           </a>
-          {event.data.sample && <SampleBadge locale={locale} />}
-          {event.data.related.length > 0 && (
-            <p class="related">
-              {event.data.related.map((id, i) => (
-                <>
-                  {i > 0 && ' · '}
-                  <a href={entryUrl(locale, id)}>{world.title(id, locale)}</a>
-                </>
-              ))}
-            </p>
-          )}
+          {entry.data.sample && <SampleBadge locale={locale} />}
+          <p class="timeline-kind">{t.milestones[kind]}</p>
         </div>
       </li>
     ))}

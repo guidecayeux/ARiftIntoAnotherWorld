@@ -1,25 +1,25 @@
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadWorldOrThrow } from '../src/loader.ts';
-import type { World } from '../src/world.ts';
+import type { Milestone, World } from '../src/world.ts';
 
 const CONTENT_DIR = fileURLToPath(new URL('../../../content', import.meta.url));
 let world: World;
 beforeAll(async () => {
   world = await loadWorldOrThrow(CONTENT_DIR);
 });
-const ids = (entries: { id: string }[]) => entries.map((e) => e.id);
+const milestones = (list: Milestone[]) => list.map((m) => `${m.kind} ${m.entry.id}`);
 
 describe('World.snapshot', () => {
-  it('lists events of the year, of the previous decade and settlements founded so far', () => {
+  it('lists milestones of the year, of the previous decade and settlements founded so far', () => {
     const snapshot = world.snapshot(2068);
-    expect(ids(snapshot.thisYear)).toEqual(['jezero-colony-founding']);
-    expect(ids(snapshot.recent)).toEqual([]);
+    expect(milestones(snapshot.thisYear)).toEqual(['founded jezero-colony']);
+    expect(milestones(snapshot.recent)).toEqual([]);
     expect(snapshot.settlements.map((s) => [s.entry.id, s.isNew])).toEqual([
       ['shackleton-base', false],
       ['jezero-colony', true],
     ]);
-    expect(ids(world.snapshot(2060).recent)).toEqual(['first-mars-landing']);
+    expect(milestones(world.snapshot(2045).recent)).toEqual(['founded shackleton-base']);
   });
 
   it('sums known populations', () => {
@@ -31,11 +31,9 @@ describe('World.snapshot', () => {
     );
   });
 
-  it('follows probes and living characters', () => {
+  it('follows probes', () => {
     expect(world.snapshot(2209).probes).toEqual([]);
     expect(world.snapshot(2250).probes[0]).toMatchObject({ status: 'cruising' });
     expect(world.snapshot(2300).probes[0]).toMatchObject({ status: 'arrived', progress: 1 });
-    expect(world.snapshot(2100).characters).toEqual([expect.objectContaining({ age: 69 })]);
-    expect(world.snapshot(2200).characters).toEqual([]); // no death date: assumed gone
   });
 });

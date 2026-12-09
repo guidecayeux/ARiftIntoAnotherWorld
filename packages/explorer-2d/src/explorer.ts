@@ -6,6 +6,7 @@ import {
   populationAt,
   type Locale,
   type LocalizedString,
+  type ModelDate,
   type ModelEntry,
   type WorldModel,
 } from '@arift/world-data/model';
@@ -404,8 +405,18 @@ export function createExplorer(
   function renderTimeline() {
     slider.value = String(year);
     yearOutput.textContent = yearFormat.format(Math.floor(year));
-    const past = model.events.filter((e) => e.date.year <= year);
-    const latest = past[past.length - 1];
+    // Latest founding, abandonment or launch up to the selected year.
+    const milestones: { id: string; date: ModelDate }[] = [
+      ...model.settlements.flatMap((s) => [
+        { id: s.id, date: s.founded },
+        ...(s.abandoned ? [{ id: s.id, date: s.abandoned }] : []),
+      ]),
+      ...model.probes.map((p) => ({ id: p.id, date: p.launched })),
+    ];
+    let latest: (typeof milestones)[number] | undefined;
+    for (const m of milestones) {
+      if (m.date.year <= year && (!latest || m.date.year >= latest.date.year)) latest = m;
+    }
     lastEvent.textContent = latest
       ? `${strings.lastEvent} ${latest.date.iso} — ${title(latest.id)}`
       : '';

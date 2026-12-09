@@ -43,29 +43,31 @@ describe('loadWorld', () => {
       ...SUN,
       'bodies/mars/entry.yaml': 'kind: planet\nparent: sun\nradiusKm: 3389',
       'bodies/mars/en.md': '---\ntitle: Mars\n---\n',
-      'settlements/base/entry.yaml': 'kind: base\nbody: sun\nfounded: 2040\nfaction: nobody',
+      'settlements/base/entry.yaml': 'kind: base\nbody: sun\nfounded: 2040',
       'settlements/base/en.md': '---\ntitle: Base\n---\nNear [[atlantis]].',
+      'probes/p/entry.yaml': 'launched: 2100\norigin: nowhere\ndestination: sun\ncruiseSpeedC: 0.1',
+      'probes/p/en.md': '---\ntitle: P\n---\n',
     });
     const { world, issues } = await loadWorld(dir);
     expect(world).toBeNull();
     expect(issues).toEqual([
       { file: 'bodies/mars/entry.yaml', message: 'orbit: a body with a parent needs an orbit' },
-      { file: 'settlements/base', message: 'faction: "nobody" points to an unknown entry' },
       { file: 'settlements/base', message: 'wikilink [[atlantis]] points to an unknown entry' },
+      { file: 'probes/p', message: 'origin: "nowhere" points to an unknown entry' },
     ]);
   });
 
   it('checks the type of referenced entries', async () => {
     const dir = await fixture({
       ...SUN,
-      'events/e/entry.yaml': 'date: 2100',
-      'events/e/en.md': '---\ntitle: E\n---\n',
-      'settlements/base/entry.yaml': 'kind: base\nbody: e\nfounded: 2040',
+      'settlements/s/entry.yaml': 'kind: base\nbody: sun\nfounded: 2040',
+      'settlements/s/en.md': '---\ntitle: S\n---\n',
+      'settlements/base/entry.yaml': 'kind: base\nbody: s\nfounded: 2040',
       'settlements/base/en.md': '---\ntitle: Base\n---\n',
     });
     const { issues } = await loadWorld(dir);
     expect(issues).toEqual([
-      { file: 'settlements/base', message: 'body: "e" must be a body, not a event' },
+      { file: 'settlements/base', message: 'body: "s" must be a body, not a settlement' },
     ]);
   });
 
@@ -118,27 +120,33 @@ describe('loadWorld', () => {
   it('rejects duplicate ids across types and missing texts', async () => {
     const dir = await fixture({
       ...SUN,
-      'events/sun/entry.yaml': 'date: 2100',
-      'events/sun/en.md': '---\ntitle: E\n---\n',
-      'factions/silent/entry.yaml': '{}',
+      'settlements/sun/entry.yaml': 'kind: base\nbody: sun\nfounded: 2040',
+      'settlements/sun/en.md': '---\ntitle: S\n---\n',
+      'settlements/silent/entry.yaml': 'kind: base\nbody: sun\nfounded: 2040',
     });
     const { issues } = await loadWorld(dir);
-    expect(issues.map((i) => i.file).sort()).toEqual(['events/sun', 'factions/silent']);
+    expect(issues.map((i) => i.file).sort()).toEqual(['settlements/silent', 'settlements/sun']);
   });
 });
 
 describe('World', () => {
   it('falls back to another locale when a text is missing', async () => {
-    const world = await loadWorldOrThrow(CONTENT_DIR);
-    expect(world.text('ines-okafor', 'en')).toMatchObject({ locale: 'fr', isFallback: true });
-    expect(world.text('mars', 'en')).toMatchObject({ locale: 'en', isFallback: false });
+    const world = await loadWorldOrThrow(
+      await fixture({
+        ...SUN,
+        'settlements/base/entry.yaml': 'kind: base\nbody: sun\nfounded: 2040',
+        'settlements/base/fr.md': '---\ntitle: Base\n---\n',
+      }),
+    );
+    expect(world.text('base', 'en')).toMatchObject({ locale: 'fr', isFallback: true });
+    expect(world.text('sun', 'en')).toMatchObject({ locale: 'en', isFallback: false });
   });
 
   it('computes backlinks from fields and wikilinks', async () => {
     const world = await loadWorldOrThrow(CONTENT_DIR);
     const backlinks = world.backlinks('shackleton-base');
     expect(backlinks).toContain('moon'); // wikilink
-    expect(backlinks).toContain('shackleton-base-founding'); // `related` field
+    expect(backlinks).not.toContain('earth');
     expect(backlinks).not.toContain('shackleton-base');
   });
 
@@ -147,10 +155,7 @@ describe('World', () => {
     const ids = (entries: { id: string }[]) => entries.map((e) => e.id);
     const mars = world.localEntries('mars');
     expect(ids(mars.settlements)).toEqual(['jezero-colony']);
-    expect(ids(mars.events)).toEqual(['first-mars-landing', 'jezero-colony-founding']);
     const earth = world.localEntries('earth');
-    expect(ids(earth.characters)).toEqual(['ines-okafor']);
-    expect(ids(earth.factions)).toEqual(['orbital-union']);
     expect(ids(earth.probes)).toEqual(['lumen-1']);
     expect(ids(earth.settlements)).toEqual([]); // Shackleton Base is on the Moon
   });
@@ -173,16 +178,21 @@ describe('World', () => {
     expect(html).toContain('<a href="/fr/wiki/deimos/" class="wikilink">Déimos</a>');
   });
 
+  it('derives a sorted chronology from settlements and probes', async () => {
+    const world = await loadWorldOrThrow(CONTENT_DIR);
+    const chronology = world.chronology();
+    expect(chronology.map((m) => `${m.kind} ${m.entry.id}`)).toContain('launched lumen-1');
+    const years = chronology.map((m) => m.date.year);
+    expect(years).toEqual([...years].sort((a, b) => a - b));
+  });
+
   it('exports a world model', async () => {
     const model = (await loadWorldOrThrow(CONTENT_DIR)).toModel();
-    expect(model.version).toBe(2);
+    expect(model.version).toBe(3);
     expect(model.timeline.start.year).toBe(2026);
     const probe = model.probes.find((p) => p.id === 'lumen-1');
     expect(probe?.distanceLy).toBe(4.37);
     expect(probe?.arrivalYear).toBeCloseTo(2210.33 + 4.37 / 0.05, 1);
-    expect(model.events.map((e) => e.date.year)).toEqual(
-      [...model.events.map((e) => e.date.year)].sort((a, b) => a - b),
-    );
     expect(JSON.parse(JSON.stringify(model))).toEqual(model);
   });
 });

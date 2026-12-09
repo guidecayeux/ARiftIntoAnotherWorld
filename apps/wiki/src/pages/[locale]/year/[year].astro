@@ -1,5 +1,11 @@
 ---
-import { LOCALES, formatFuzzyDate, type AnyEntry, type Locale } from '@arift/world-data';
+import {
+  LOCALES,
+  formatFuzzyDate,
+  type AnyEntry,
+  type Locale,
+  type Milestone,
+} from '@arift/world-data';
 import EntryItem from '../../../components/EntryItem.astro';
 import YearForm from '../../../components/YearForm.astro';
 import { ui } from '../../../i18n/ui.ts';
@@ -31,7 +37,10 @@ const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
 const count = (n: number, forms: Partial<Record<Intl.LDMLPluralRule, string>>) =>
   `${number.format(n)} ${forms[plural.select(n)] ?? forms.other ?? ''}`;
-const date = (entry: AnyEntry & { type: 'event' }) => formatFuzzyDate(entry.data.date, locale);
+const milestone = ({ kind, date }: Milestone) =>
+  `${t.milestones[kind]} · ${formatFuzzyDate(date, locale)}`;
+const milestoneItems = (list: Milestone[]) =>
+  list.map((m) => ({ entry: m.entry, meta: milestone(m) }));
 
 const cruising = snapshot.probes.filter((p) => p.status === 'cruising').length;
 const stats = [
@@ -43,9 +52,8 @@ const stats = [
 ];
 
 const groups: { label: string; items: { entry: AnyEntry; meta?: string }[] }[] = [
-  { label: t.year.thisYear, items: snapshot.thisYear.map((e) => ({ entry: e, meta: date(e) })) },
-  { label: t.year.ongoing, items: snapshot.ongoing.map((e) => ({ entry: e, meta: date(e) })) },
-  { label: t.year.recent, items: snapshot.recent.map((e) => ({ entry: e, meta: date(e) })) },
+  { label: t.year.thisYear, items: milestoneItems(snapshot.thisYear) },
+  { label: t.year.recent, items: milestoneItems(snapshot.recent) },
   {
     label: t.year.settlements,
     items: snapshot.settlements.map(({ entry, population, isNew }) => ({
@@ -66,21 +74,6 @@ const groups: { label: string; items: { entry: AnyEntry; meta?: string }[] }[] =
         status === 'arrived'
           ? fill(t.year.arrivedIn, { year: Math.floor(arrivalYear) })
           : fill(t.year.progress, { percent: percent.format(progress) }),
-    })),
-  },
-  { label: t.year.factions, items: snapshot.factions.map((entry) => ({ entry })) },
-  {
-    label: t.year.characters,
-    items: snapshot.characters.map(({ entry, age }) => ({
-      entry,
-      ...(age !== null && { meta: fill(t.year.age, { age }) }),
-    })),
-  },
-  {
-    label: t.year.technologies,
-    items: snapshot.technologies.map((entry) => ({
-      entry,
-      ...(entry.data.introduced && { meta: String(entry.data.introduced.year) }),
     })),
   },
 ].filter((group) => group.items.length > 0);

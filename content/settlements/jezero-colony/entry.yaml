@@ -2,7 +2,6 @@ sample: true
 kind: colony
 body: mars
 founded: 2068
-faction: orbital-union
 population:
   - { date: 2068, count: 24 }
   - { date: 2080, count: 310 }

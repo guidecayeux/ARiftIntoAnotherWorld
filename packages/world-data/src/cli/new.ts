@@ -1,8 +1,7 @@
 /**
  * Creates a new entry folder from a template.
  * Usage: pnpm new <type> <id> [--title "Title"] [--set key=value]... [--content <dir>]
- *   <type> is an entry type or its folder: body|bodies, settlement|settlements, probe, faction,
- *   character, technology, event.
+ *   <type> is an entry type or its folder: body|bodies, settlement|settlements, probe|probes.
  * Example: pnpm new settlement ceres-station --title "Station Cérès" --set body=ceres --set founded=2210
  */
 import { mkdir, readdir, writeFile } from 'node:fs/promises';

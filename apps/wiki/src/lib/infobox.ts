@@ -84,7 +84,6 @@ export function infobox(world: World, entry: AnyEntry, locale: Locale, t: UiStri
       }
       add(t.fields.founded, ...date(data.founded));
       add(t.fields.abandoned, ...date(data.abandoned));
-      add(t.fields.faction, ...ref(data.faction));
       const census = data.population[data.population.length - 1];
       if (census) {
         const count = new Intl.NumberFormat(locale, {
@@ -103,32 +102,6 @@ export function infobox(world: World, entry: AnyEntry, locale: Locale, t: UiStri
       add(t.fields.destination, ...ref(data.destination));
       add(t.fields.cruiseSpeed, { text: `${num(data.cruiseSpeedC, 3)} ${t.units.c}` });
       if (model) add(t.fields.arrival, { text: String(Math.floor(model.arrivalYear)) });
-      add(t.fields.faction, ...ref(data.faction));
-      break;
-    }
-    case 'faction': {
-      const { data } = entry;
-      add(t.fields.founded, ...date(data.founded));
-      add(t.fields.dissolved, ...date(data.dissolved));
-      add(t.fields.headquarters, ...ref(data.headquarters));
-      break;
-    }
-    case 'character': {
-      const { data } = entry;
-      add(t.fields.born, ...date(data.born));
-      add(t.fields.died, ...date(data.died));
-      add(t.fields.birthplace, ...ref(data.birthplace));
-      add(t.fields.faction, ...ref(data.faction));
-      break;
-    }
-    case 'technology':
-      add(t.fields.introduced, ...date(entry.data.introduced));
-      break;
-    case 'event': {
-      const { data } = entry;
-      add(t.fields.date, ...date(data.date));
-      add(t.fields.end, ...date(data.end));
-      add(t.fields.related, ...data.related.flatMap((id) => ref(id)));
       break;
     }
   }

@@ -1,3 +1,0 @@
----
-title: Shackleton Base founded
----

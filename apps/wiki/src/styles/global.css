@@ -359,8 +359,9 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
-.related {
+.timeline-kind {
   margin: 0.25rem 0 0;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 

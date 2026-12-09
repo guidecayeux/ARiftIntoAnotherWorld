@@ -83,8 +83,6 @@ export interface ListedEntry {
 /** Flat listing of a type that has no tree: dated types chronologically, others by title. */
 export function flatListing(world: World, type: EntryType, locale: Locale): ListedEntry[] {
   const fmt = (date: FuzzyDate | undefined) => (date ? formatFuzzyDate(date, locale) : undefined);
-  const range = (start?: FuzzyDate, end?: FuzzyDate) =>
-    start || end ? `${fmt(start) ?? '?'} – ${fmt(end) ?? ''}`.trim() : undefined;
   const byTitle = (entries: AnyEntry[]) => {
     const collator = new Intl.Collator(locale);
     return [...entries].sort((a, b) =>
@@ -95,25 +93,12 @@ export function flatListing(world: World, type: EntryType, locale: Locale): List
     [...entries].sort((a, b) => compareFuzzyDates(date(a), date(b)));
 
   switch (type) {
-    case 'event':
-      return world.chronology().map((entry) => ({ entry, meta: fmt(entry.data.date) }));
     case 'probe':
       return byDate(world.list('probe'), (p) => p.data.launched).map((entry) => ({
         entry,
         meta: fmt(entry.data.launched),
       }));
     default:
-      return byTitle(world.list().filter((e) => e.type === type)).map((entry) => {
-        switch (entry.type) {
-          case 'character':
-            return { entry, meta: range(entry.data.born, entry.data.died) };
-          case 'faction':
-            return { entry, meta: range(entry.data.founded, entry.data.dissolved) };
-          case 'technology':
-            return { entry, meta: fmt(entry.data.introduced) };
-          default:
-            return { entry };
-        }
-      });
+      return byTitle(world.list().filter((e) => e.type === type)).map((entry) => ({ entry }));
   }
 }

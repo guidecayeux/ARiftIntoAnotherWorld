@@ -191,15 +191,6 @@ export function validateWorld(world: World): ContentIssue[] {
         });
         break;
       }
-      case 'faction':
-        ordered(entry.data.founded, entry.data.dissolved, 'dissolved');
-        break;
-      case 'character':
-        ordered(entry.data.born, entry.data.died, 'died');
-        break;
-      case 'event':
-        ordered(entry.data.date, entry.data.end, 'end');
-        break;
       case 'probe': {
         const destination = world.get(entry.data.destination);
         if (destination?.type === 'body' && !destination.data.stellar) {
@@ -208,7 +199,6 @@ export function validateWorld(world: World): ContentIssue[] {
         break;
       }
       case 'body':
-      case 'technology':
         break;
     }
   }

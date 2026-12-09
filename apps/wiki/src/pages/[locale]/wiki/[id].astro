@@ -6,7 +6,7 @@ import SampleBadge from '../../../components/SampleBadge.astro';
 import { ui } from '../../../i18n/ui.ts';
 import Base from '../../../layouts/Base.astro';
 import { explorerLinkFor, infobox } from '../../../lib/infobox.ts';
-import { formatFuzzyDate, type AnyEntry } from '@arift/world-data';
+import type { AnyEntry } from '@arift/world-data';
 import { categoryUrl, entryUrl, graphUrl } from '../../../lib/urls.ts';
 import { getWorld } from '../../../lib/world.ts';
 
@@ -38,12 +38,6 @@ const localGroups: { label: string; items: { entry: AnyEntry; meta?: string }[] 
         label: t.local.settlements,
         items: local.settlements.map((e) => ({ entry: e, meta: year(e.data.founded) })),
       },
-      {
-        label: t.local.events,
-        items: local.events.map((e) => ({ entry: e, meta: formatFuzzyDate(e.data.date, locale) })),
-      },
-      { label: t.local.characters, items: local.characters.map((e) => ({ entry: e })) },
-      { label: t.local.factions, items: local.factions.map((e) => ({ entry: e })) },
       {
         label: t.local.probes,
         items: local.probes.map((e) => ({ entry: e, meta: year(e.data.launched) })),

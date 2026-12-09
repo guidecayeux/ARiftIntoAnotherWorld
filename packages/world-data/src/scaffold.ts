@@ -36,7 +36,6 @@ orbit:
 body: TODO
 founded: TODO
 # abandoned: 2400
-# faction: some-faction
 # orbital: true
 # lagrange: L4 # ${LAGRANGE_POINTS.join(', ')}, of the pair (parent of body, body)
 # population:
@@ -46,22 +45,6 @@ founded: TODO
 origin: TODO
 destination: TODO
 cruiseSpeedC: TODO
-# faction: some-faction
-`,
-  faction: `# founded: 2100
-# dissolved: 2300
-# headquarters: some-place
-`,
-  character: `# born: 2100
-# died: 2190
-# birthplace: some-place
-# faction: some-faction
-`,
-  technology: `# introduced: 2150
-`,
-  event: `date: TODO
-# end: 2101
-related: []
 `,
 };
 

@@ -10,21 +10,17 @@ import {
 } from 'd3-force';
 
 /**
- * Colour and shape per entry type. Seven hues cannot all be told apart by colour alone, so
- * every type also has its own shape, and every node carries its title.
+ * Colour and shape per entry type. Every type also has its own shape, so that types are not told
+ * apart by colour alone, and every node carries its title.
  * Colours: the dark-surface steps of the validated categorical palette.
  */
 export const TYPE_STYLE: Record<EntryType, { color: string; shape: Shape }> = {
   body: { color: '#338ced', shape: 'circle' },
   settlement: { color: '#00a888', shape: 'diamond' },
   probe: { color: '#e76624', shape: 'triangle' },
-  faction: { color: '#9887ef', shape: 'square' },
-  character: { color: '#e24d8b', shape: 'hexagon' },
-  technology: { color: '#d28e05', shape: 'star' },
-  event: { color: '#eb6263', shape: 'cross' },
 };
 
-export type Shape = 'circle' | 'diamond' | 'triangle' | 'square' | 'hexagon' | 'star' | 'cross';
+export type Shape = 'circle' | 'diamond' | 'triangle';
 
 /** SVG path of a shape of radius `r` centred on the origin. */
 export function shapePath(shape: Shape, r: number): string {
@@ -43,17 +39,6 @@ export function shapePath(shape: Shape, r: number): string {
       return polygon(4, 0, [r * 1.2]);
     case 'triangle':
       return polygon(3, -90, [r * 1.25]);
-    case 'square':
-      return polygon(4, 45, [r * 1.25]);
-    case 'hexagon':
-      return polygon(6, 0, [r * 1.1]);
-    case 'star':
-      return polygon(10, -90, [r * 1.35, r * 0.6]);
-    case 'cross': {
-      const a = r * 0.4;
-      const b = r * 1.1;
-      return `M${-a},${-b}H${a}V${-a}H${b}V${a}H${a}V${b}H${-a}V${a}H${-b}V${-a}H${-a}Z`;
-    }
   }
 }
 

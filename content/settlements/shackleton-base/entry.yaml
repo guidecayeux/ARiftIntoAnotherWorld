@@ -2,7 +2,6 @@ sample: true
 kind: base
 body: moon
 founded: 2041-07
-faction: orbital-union
 population:
   - { date: 2041-07, count: 6 }
   - { date: 2060, count: 120 }

@@ -36,31 +36,32 @@ describe('scaffoldEntry', () => {
   });
 
   it('writes an entry.yaml and a text file per locale', () => {
-    const files = scaffoldEntry('faction', 'free-belt', { title: 'Ceinture libre' });
+    const files = scaffoldEntry('settlement', 'free-belt', { title: 'Ceinture libre' });
     expect(Object.keys(files).sort()).toEqual([
-      'factions/free-belt/en.md',
-      'factions/free-belt/entry.yaml',
-      'factions/free-belt/fr.md',
+      'settlements/free-belt/en.md',
+      'settlements/free-belt/entry.yaml',
+      'settlements/free-belt/fr.md',
     ]);
-    expect(files['factions/free-belt/fr.md']).toContain('title: "Ceinture libre"');
+    expect(files['settlements/free-belt/fr.md']).toContain('title: "Ceinture libre"');
   });
 
   it('rejects ids that are not kebab-case', () => {
-    expect(() => scaffoldEntry('event', 'Big Event')).toThrow(/kebab-case/);
+    expect(() => scaffoldEntry('probe', 'Big Probe')).toThrow(/kebab-case/);
   });
 
   it('produces valid entries once the required fields are set', async () => {
     const { issues } = await load({
-      ...scaffoldEntry('faction', 'free-belt'),
       ...scaffoldEntry('settlement', 'sun-station', {
-        fields: { body: 'sun', founded: '2100', orbital: 'true', faction: 'free-belt' },
+        fields: { body: 'sun', founded: '2100', orbital: 'true' },
       }),
     });
     expect(issues).toEqual([]);
   });
 
   it('leaves TODO markers that validation reports', async () => {
-    const { issues } = await load(scaffoldEntry('event', 'something'));
+    const { issues } = await load(
+      scaffoldEntry('settlement', 'something', { fields: { body: 'sun' } }),
+    );
     expect(issues.map((i) => i.message).join('\n')).toMatch(/invalid date "TODO"/);
   });
 

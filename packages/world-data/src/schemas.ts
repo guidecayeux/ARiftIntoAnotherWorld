@@ -1,15 +1,7 @@
 import { z } from 'zod';
 import { parseFuzzyDate } from './dates.ts';
 
-export const ENTRY_TYPES = [
-  'body',
-  'settlement',
-  'probe',
-  'faction',
-  'character',
-  'technology',
-  'event',
-] as const;
+export const ENTRY_TYPES = ['body', 'settlement', 'probe'] as const;
 export type EntryType = (typeof ENTRY_TYPES)[number];
 
 /** Folder under `content/` holding each entry type. */
@@ -17,10 +9,6 @@ export const ENTRY_FOLDERS: Record<EntryType, string> = {
   body: 'bodies',
   settlement: 'settlements',
   probe: 'probes',
-  faction: 'factions',
-  character: 'characters',
-  technology: 'technologies',
-  event: 'events',
 };
 
 export const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -160,7 +148,6 @@ export const settlementSchema = z.strictObject({
   lagrange: z.enum(LAGRANGE_POINTS).optional(),
   founded: fuzzyDateSchema,
   abandoned: fuzzyDateSchema.optional(),
-  faction: idSchema.optional(),
   /** Censuses in chronological order; values in between are interpolated. */
   population: z.array(populationPointSchema).default([]),
 });
@@ -172,54 +159,18 @@ export const probeSchema = z.strictObject({
   destination: idSchema,
   /** Average cruise speed as a fraction of the speed of light. */
   cruiseSpeedC: z.number().gt(0).lt(1),
-  faction: idSchema.optional(),
-});
-
-export const factionSchema = z.strictObject({
-  ...common,
-  founded: fuzzyDateSchema.optional(),
-  dissolved: fuzzyDateSchema.optional(),
-  headquarters: idSchema.optional(),
-});
-
-export const characterSchema = z.strictObject({
-  ...common,
-  born: fuzzyDateSchema.optional(),
-  died: fuzzyDateSchema.optional(),
-  birthplace: idSchema.optional(),
-  faction: idSchema.optional(),
-});
-
-export const technologySchema = z.strictObject({
-  ...common,
-  introduced: fuzzyDateSchema.optional(),
-});
-
-export const eventSchema = z.strictObject({
-  ...common,
-  date: fuzzyDateSchema,
-  end: fuzzyDateSchema.optional(),
-  related: z.array(idSchema).default([]),
 });
 
 export const ENTRY_SCHEMAS = {
   body: bodySchema,
   settlement: settlementSchema,
   probe: probeSchema,
-  faction: factionSchema,
-  character: characterSchema,
-  technology: technologySchema,
-  event: eventSchema,
 } as const satisfies Record<EntryType, z.ZodType>;
 
 export type EntryDataMap = { [T in EntryType]: z.output<(typeof ENTRY_SCHEMAS)[T]> };
 export type BodyData = EntryDataMap['body'];
 export type SettlementData = EntryDataMap['settlement'];
 export type ProbeData = EntryDataMap['probe'];
-export type FactionData = EntryDataMap['faction'];
-export type CharacterData = EntryDataMap['character'];
-export type TechnologyData = EntryDataMap['technology'];
-export type EventData = EntryDataMap['event'];
 
 /** Which fields of each entry type reference other entries, and which types they may point to. */
 export const REFERENCE_FIELDS: {
@@ -229,22 +180,11 @@ export const REFERENCE_FIELDS: {
   }>;
 } = {
   body: [{ field: 'parent', allowed: ['body'] }],
-  settlement: [
-    { field: 'body', allowed: ['body'] },
-    { field: 'faction', allowed: ['faction'] },
-  ],
+  settlement: [{ field: 'body', allowed: ['body'] }],
   probe: [
     { field: 'origin', allowed: ['body', 'settlement'] },
     { field: 'destination', allowed: ['body'] },
-    { field: 'faction', allowed: ['faction'] },
   ],
-  faction: [{ field: 'headquarters', allowed: ['body', 'settlement'] }],
-  character: [
-    { field: 'birthplace', allowed: ['body', 'settlement'] },
-    { field: 'faction', allowed: ['faction'] },
-  ],
-  technology: [],
-  event: [{ field: 'related', allowed: ENTRY_TYPES }],
 };
 
 /** Front matter of a localized text file (`fr.md`, `en.md`). */

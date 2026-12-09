@@ -83,7 +83,6 @@ const settlement = z
       .describe('Lagrange point of the pair (parent of `body`, `body`).'),
     founded: date,
     abandoned: date.nullable(),
-    faction: id.nullable(),
     population: z
       .array(z.object({ date, count: z.number() }).meta({ id: 'ModelPopulationPoint' }))
       .describe('Censuses in chronological order; interpolate exponentially in between.'),
@@ -99,13 +98,8 @@ const probe = z
     cruiseSpeedC: z.number().describe('Cruise speed as a fraction of the speed of light.'),
     distanceLy: z.number().describe('Distance from the Sun to the destination.'),
     arrivalYear: z.number().describe('Fractional year of arrival at cruise speed.'),
-    faction: id.nullable(),
   })
   .meta({ id: 'ModelProbe' });
-
-const event = z
-  .object({ id, date, end: date.nullable(), related: z.array(id) })
-  .meta({ id: 'ModelEvent' });
 
 export const worldModelSchema = z
   .object({
@@ -117,12 +111,11 @@ export const worldModelSchema = z
     bodies: z.array(body),
     settlements: z.array(settlement),
     probes: z.array(probe),
-    events: z.array(event),
   })
   .meta({
     title: 'A Rift Into Another World: world model',
     description:
-      'Engine-agnostic snapshot of the bodies, settlements, probes and events of the world. ' +
+      'Engine-agnostic snapshot of the bodies, settlements and probes of the world. ' +
       '`version` changes on every breaking change.',
   });
 

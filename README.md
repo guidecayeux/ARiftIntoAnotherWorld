@@ -5,7 +5,7 @@ Travel from planet to moon to learn how each one was settled, and follow the pro
 stars. No aliens: humanity is alone.
 
 - **Encyclopedia** in French and English, written in Markdown, with `[[id]]` wikilinks and backlinks.
-- **Timeline** of events, using Earth dates (2026 → 2526), and a **year-by-year** page showing
+- **Timeline** of settlement foundings and probe launches, using Earth dates (2026 → 2526), and a **year-by-year** page showing
   what exists and what has just happened in any year.
 - **Full-text search** (Pagefind, per language) and a **relationship graph** of every entry.
 - **2D explorer**: Solar System → a planet and its moons → stellar neighbourhood, with a time slider
@@ -43,7 +43,7 @@ apps/wiki                Bilingual Astro site (encyclopedia, timeline, explorer)
 
 The **world model** (`WorldModel`, defined in
 [packages/world-data/src/model.ts](packages/world-data/src/model.ts)) is a versioned JSON document
-holding celestial bodies with their real orbital elements, settlements, probes and dated events. It
+holding celestial bodies with their real orbital elements, settlements and probes. It
 is the contract between the content and the explorers. The site serves it at `/world.json`, and its
 JSON Schema at `/world.schema.json` (generated from
 [model-schema.ts](packages/world-data/src/model-schema.ts), which a compile-time check keeps in sync
@@ -67,15 +67,11 @@ content/<type>/<id>/
   en.md        same in English (optional: falls back to the other language with a notice)
 ```
 
-| Folder         | Type                     | Main `entry.yaml` fields                                                                 |
-| -------------- | ------------------------ | ---------------------------------------------------------------------------------------- |
-| `bodies`       | Celestial bodies         | `kind`, `parent`, `radiusKm`, `orbit` (Keplerian) or `stellar`; belts use `belt`         |
-| `settlements`  | Settlements              | `kind`, `body`, `orbital` or `lagrange`, `founded`, `abandoned`, `faction`, `population` |
-| `probes`       | Probes & ships           | `launched`, `origin`, `destination` (a star), `cruiseSpeedC`                             |
-| `factions`     | Factions & organisations | `founded`, `dissolved`, `headquarters`                                                   |
-| `characters`   | Characters               | `born`, `died`, `birthplace`, `faction`                                                  |
-| `technologies` | Technologies & concepts  | `introduced`                                                                             |
-| `events`       | Events (timeline)        | `date`, `end`, `related`                                                                 |
+| Folder        | Type             | Main `entry.yaml` fields                                                         |
+| ------------- | ---------------- | -------------------------------------------------------------------------------- |
+| `bodies`      | Celestial bodies | `kind`, `parent`, `radiusKm`, `orbit` (Keplerian) or `stellar`; belts use `belt` |
+| `settlements` | Settlements      | `kind`, `body`, `orbital` or `lagrange`, `founded`, `abandoned`, `population`    |
+| `probes`      | Probes & ships   | `launched`, `origin`, `destination` (a star), `cruiseSpeedC`                     |
 
 Every type also accepts `tags: [...]` and `sample: true` (placeholder content to be replaced). The
 exact schemas live in [packages/world-data/src/schemas.ts](packages/world-data/src/schemas.ts).

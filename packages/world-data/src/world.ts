@@ -45,16 +45,17 @@ export interface Reference {
 
 export interface LocalEntries {
   settlements: Entry<'settlement'>[];
-  events: Entry<'event'>[];
-  characters: Entry<'character'>[];
-  factions: Entry<'faction'>[];
   probes: Entry<'probe'>[];
 }
 
-/** How many years back a snapshot looks for recent events. */
+/** A dated step in the history of the world, derived from settlements and probes. */
+export type Milestone =
+  | { kind: 'founded' | 'abandoned'; date: FuzzyDate; entry: Entry<'settlement'> }
+  | { kind: 'launched'; date: FuzzyDate; entry: Entry<'probe'> };
+export type MilestoneKind = Milestone['kind'];
+
+/** How many years back a snapshot looks for recent milestones. */
 export const RECENT_YEARS = 10;
-/** Snapshots stop listing a character with no death date after this age. */
-export const ASSUMED_MAX_AGE = 120;
 
 export interface SnapshotSettlement {
   entry: Entry<'settlement'>;
@@ -72,29 +73,17 @@ export interface SnapshotProbe {
   arrivalYear: number;
 }
 
-export interface SnapshotCharacter {
-  entry: Entry<'character'>;
-  /** Age reached during the year, when the birth date is known. */
-  age: number | null;
-}
-
 /** The state of the world during one calendar year. */
 export interface WorldSnapshot {
   year: number;
-  /** Events dated within the year. */
-  thisYear: Entry<'event'>[];
-  /** Events of the previous `RECENT_YEARS` years, most recent first. */
-  recent: Entry<'event'>[];
-  /** Events that started before the year and are still going on. */
-  ongoing: Entry<'event'>[];
+  /** Milestones dated within the year. */
+  thisYear: Milestone[];
+  /** Milestones of the previous `RECENT_YEARS` years, most recent first. */
+  recent: Milestone[];
   settlements: SnapshotSettlement[];
   /** Sum of the known populations. */
   population: number;
   probes: SnapshotProbe[];
-  factions: Entry<'faction'>[];
-  characters: SnapshotCharacter[];
-  /** Technologies introduced by the end of the year, newest first. */
-  technologies: Entry<'technology'>[];
 }
 
 export interface GraphEdge {
@@ -214,9 +203,8 @@ export class World {
   }
 
   /**
-   * What is located at a body: its settlements, and the entries tied to the body
-   * or to one of those settlements (events, characters born there, factions
-   * headquartered there, probes launched from there). Satellites are not included.
+   * What is located at a body: its settlements, and the probes launched from the body or from
+   * one of those settlements. Satellites are not included.
    */
   localEntries(bodyId: string): LocalEntries {
     const settlements = this.settlementsOn(bodyId);
@@ -224,18 +212,25 @@ export class World {
     const at = (id: string | undefined) => id !== undefined && places.has(id);
     return {
       settlements,
-      events: this.chronology().filter((e) => e.data.related.some((id) => places.has(id))),
-      characters: this.list('character').filter((c) => at(c.data.birthplace)),
-      factions: this.list('faction').filter((f) => at(f.data.headquarters)),
       probes: this.list('probe')
         .filter((p) => at(p.data.origin))
         .sort((a, b) => compareFuzzyDates(a.data.launched, b.data.launched)),
     };
   }
 
-  /** Events sorted by date. */
-  chronology(): Entry<'event'>[] {
-    return this.list('event').sort((a, b) => compareFuzzyDates(a.data.date, b.data.date));
+  /** Foundings, abandonments and launches, sorted by date. */
+  chronology(): Milestone[] {
+    const milestones: Milestone[] = [];
+    for (const entry of this.list('settlement')) {
+      milestones.push({ kind: 'founded', date: entry.data.founded, entry });
+      if (entry.data.abandoned) {
+        milestones.push({ kind: 'abandoned', date: entry.data.abandoned, entry });
+      }
+    }
+    for (const entry of this.list('probe')) {
+      milestones.push({ kind: 'launched', date: entry.data.launched, entry });
+    }
+    return milestones.sort((a, b) => compareFuzzyDates(a.date, b.date));
   }
 
   /**
@@ -248,7 +243,7 @@ export class World {
     const y = (date: FuzzyDate) => toDecimalYear(date);
     const alive = (from: FuzzyDate | undefined, to: FuzzyDate | undefined) =>
       (from === undefined || y(from) < end) && (to === undefined || y(to) >= end);
-    const events = this.chronology();
+    const milestones = this.chronology();
     const model = this.toModel();
 
     const settlements = this.list('settlement')
@@ -280,31 +275,13 @@ export class World {
 
     return {
       year,
-      thisYear: events.filter((e) => y(e.data.date) >= start && y(e.data.date) < end),
-      recent: events
-        .filter((e) => y(e.data.date) >= start - RECENT_YEARS && y(e.data.date) < start)
+      thisYear: milestones.filter((m) => y(m.date) >= start && y(m.date) < end),
+      recent: milestones
+        .filter((m) => y(m.date) >= start - RECENT_YEARS && y(m.date) < start)
         .reverse(),
-      ongoing: events.filter(
-        (e) => y(e.data.date) < start && e.data.end !== undefined && y(e.data.end) >= start,
-      ),
       settlements,
       population: settlements.reduce((sum, s) => sum + (s.population ?? 0), 0),
       probes,
-      factions: this.list('faction').filter((f) => alive(f.data.founded, f.data.dissolved)),
-      characters: this.list('character')
-        .filter(
-          (c) =>
-            c.data.born !== undefined &&
-            alive(c.data.born, c.data.died) &&
-            (c.data.died !== undefined || year - c.data.born.year <= ASSUMED_MAX_AGE),
-        )
-        .map((entry) => ({
-          entry,
-          age: entry.data.born ? year - entry.data.born.year : null,
-        })),
-      technologies: this.list('technology')
-        .filter((t) => t.data.introduced !== undefined && y(t.data.introduced) < end)
-        .sort((a, b) => compareFuzzyDates(b.data.introduced!, a.data.introduced!)),
     };
   }
 
@@ -376,7 +353,6 @@ export class World {
         lagrange: data.lagrange ?? null,
         founded: toModelDate(data.founded),
         abandoned: data.abandoned ? toModelDate(data.abandoned) : null,
-        faction: data.faction ?? null,
         population: data.population.map(({ date, count }) => ({
           date: toModelDate(date),
           count,
@@ -393,15 +369,8 @@ export class World {
           cruiseSpeedC: data.cruiseSpeedC,
           distanceLy,
           arrivalYear: launched.year + distanceLy / data.cruiseSpeedC,
-          faction: data.faction ?? null,
         };
       }),
-      events: this.chronology().map(({ id, data }) => ({
-        id,
-        date: toModelDate(data.date),
-        end: data.end ? toModelDate(data.end) : null,
-        related: data.related,
-      })),
     };
   }
 

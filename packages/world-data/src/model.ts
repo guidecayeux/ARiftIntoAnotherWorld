@@ -1,6 +1,6 @@
 /**
  * The world model: a JSON snapshot of everything spatial and temporal in the
- * content (bodies, orbits, settlements, probes, events), plus localized titles.
+ * content (bodies, orbits, settlements, probes), plus localized titles.
  *
  * This is the contract between the content and any explorer (the 2D SVG
  * explorer today, a 3D engine tomorrow). It must stay engine-agnostic and
@@ -15,8 +15,10 @@ export type { Locale, EntryType };
  * History:
  * - 2: bodies gain `belt` and `radiusKm` becomes nullable (belts have none); settlements gain
  *   `lagrange` and `population`.
+ * - 3: `events` and the `faction` of settlements and probes are removed; entry types are limited
+ *   to body, settlement and probe.
  */
-export const WORLD_MODEL_VERSION = 2;
+export const WORLD_MODEL_VERSION = 3;
 
 /** Text per locale; at least one locale is present. */
 export type LocalizedString = Partial<Record<Locale, string>>;
@@ -89,7 +91,6 @@ export interface ModelSettlement {
   lagrange: ModelLagrangePoint | null;
   founded: ModelDate;
   abandoned: ModelDate | null;
-  faction: string | null;
   /** Censuses in chronological order (possibly empty). See `populationAt`. */
   population: ModelPopulationPoint[];
 }
@@ -104,14 +105,6 @@ export interface ModelProbe {
   distanceLy: number;
   /** Fractional year of arrival at cruise speed. */
   arrivalYear: number;
-  faction: string | null;
-}
-
-export interface ModelEvent {
-  id: string;
-  date: ModelDate;
-  end: ModelDate | null;
-  related: string[];
 }
 
 export interface WorldModel {
@@ -123,7 +116,6 @@ export interface WorldModel {
   bodies: ModelBody[];
   settlements: ModelSettlement[];
   probes: ModelProbe[];
-  events: ModelEvent[];
 }
 
 /**
