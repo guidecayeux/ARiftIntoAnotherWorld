@@ -1,0 +1,6 @@
+kind: belt
+parent: sun
+# Classical Kuiper belt, ~30 to ~50 AU.
+belt:
+  innerRadiusKm: 4487936000
+  outerRadiusKm: 7479894000

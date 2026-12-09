@@ -93,6 +93,28 @@ describe('loadWorld', () => {
     ]);
   });
 
+  it('validates belts and Lagrange points', async () => {
+    const dir = await fixture({
+      ...SUN,
+      'bodies/belt/entry.yaml': 'kind: belt\nparent: sun\nradiusKm: 5',
+      'bodies/belt/en.md': '---\ntitle: Belt\n---\n',
+      'settlements/l1/entry.yaml': 'kind: station\nbody: sun\nlagrange: L1\nfounded: 2100',
+      'settlements/l1/en.md': '---\ntitle: L1\n---\n',
+    });
+    const { issues } = await loadWorld(dir);
+    expect(issues).toEqual([
+      {
+        file: 'bodies/belt/entry.yaml',
+        message:
+          'belt: a belt needs `belt` radii; radiusKm: a belt has no radius (use `belt` radii)',
+      },
+      {
+        file: 'settlements/l1',
+        message: 'lagrange: "sun" must orbit a parent body to have Lagrange points',
+      },
+    ]);
+  });
+
   it('rejects duplicate ids across types and missing texts', async () => {
     const dir = await fixture({
       ...SUN,
@@ -142,7 +164,7 @@ describe('World', () => {
 
   it('exports a world model', async () => {
     const model = (await loadWorldOrThrow(CONTENT_DIR)).toModel();
-    expect(model.version).toBe(1);
+    expect(model.version).toBe(2);
     expect(model.timeline.start.year).toBe(2026);
     const probe = model.probes.find((p) => p.id === 'lumen-1');
     expect(probe?.distanceLy).toBe(4.37);

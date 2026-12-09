@@ -114,6 +114,21 @@
   fill: var(--explorer-moon);
 }
 
+.arift-explorer__belt > path {
+  fill: var(--explorer-orbit);
+  opacity: 0.6;
+}
+
+.arift-explorer__belt-label {
+  fill: var(--explorer-muted);
+  font-size: 16px;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--explorer-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
 .arift-explorer__badge circle {
   fill: var(--explorer-settlement);
 }

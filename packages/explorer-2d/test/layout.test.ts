@@ -3,13 +3,16 @@ import { loadWorldOrThrow } from '@arift/world-data';
 import type { ModelOrbit, ModelProbe, WorldModel } from '@arift/world-data/model';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
+  isExplorable,
   isSettlementActive,
+  lagrangePosition,
   logScale,
   neighborhoodLayout,
   orbitalLongitudeDeg,
   probeState,
   stellarPosition,
   systemLayout,
+  type SystemNode,
 } from '../src/layout.ts';
 
 const CONTENT_DIR = fileURLToPath(new URL('../../../content', import.meta.url));
@@ -82,6 +85,40 @@ describe('systemLayout', () => {
   it('places settlements around the centre body', () => {
     expect(systemLayout(model, 'moon', 2050, { extent: 500 }).settlements).toHaveLength(1);
     expect(systemLayout(model, 'moon', 2040, { extent: 500 }).settlements).toHaveLength(0);
+  });
+});
+
+describe('belts and Lagrange points', () => {
+  it('draws belts as rings between the orbits around them', () => {
+    const layout = systemLayout(model, 'sun', 2300, { extent: 500 });
+    const belt = layout.belts.find((b) => b.body.id === 'asteroid-belt')!;
+    const radius = (id: string) => layout.satellites.find((n) => n.body.id === id)!.orbitRadius;
+    expect(belt.innerRadius).toBeGreaterThan(radius('mars'));
+    expect(belt.outerRadius).toBeLessThan(radius('jupiter'));
+    expect(radius('ceres')).toBeGreaterThan(belt.innerRadius);
+    expect(radius('ceres')).toBeLessThan(belt.outerRadius);
+    expect(isExplorable(model, 'asteroid-belt')).toBe(false);
+  });
+
+  it('places Lagrange settlements around the primary body', () => {
+    const layout = systemLayout(model, 'earth', 2300, { extent: 500 });
+    const node = layout.settlements.find((n) => n.settlement.id === 'concordia-habitat');
+    const moon = layout.satellites.find((n) => n.body.id === 'moon')!;
+    expect(node?.position).toEqual(lagrangePosition(moon, 'L5', 0));
+    expect(
+      systemLayout(model, 'moon', 2300, { extent: 500 }).settlements.map((n) => n.settlement.id),
+    ).not.toContain('concordia-habitat');
+  });
+
+  it('computes Lagrange positions relative to the secondary', () => {
+    const node = { position: { x: 100, y: 0 }, orbitRadius: 100 } as SystemNode;
+    const at = (point: 'L1' | 'L2' | 'L3' | 'L4' | 'L5') => lagrangePosition(node, point, 10);
+    expect(at('L1').x).toBeCloseTo(90);
+    expect(at('L2').x).toBeCloseTo(110);
+    expect(at('L3').x).toBeCloseTo(-100);
+    expect(at('L4').x).toBeCloseTo(50);
+    expect(at('L4').y).toBeCloseTo(-86.6, 1); // leading, counter-clockwise (y axis down)
+    expect(at('L5').y).toBeCloseTo(86.6, 1);
   });
 });
 

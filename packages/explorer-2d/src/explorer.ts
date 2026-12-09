@@ -9,7 +9,14 @@ import {
   type ModelEntry,
   type WorldModel,
 } from '@arift/world-data/model';
-import { neighborhoodLayout, systemLayout, type ProbeStatus, type SystemNode } from './layout.ts';
+import {
+  isExplorable,
+  neighborhoodLayout,
+  systemLayout,
+  type BeltNode,
+  type ProbeStatus,
+  type SystemNode,
+} from './layout.ts';
 
 export type ExplorerView = { kind: 'system'; center: string } | { kind: 'neighborhood' };
 
@@ -23,6 +30,7 @@ export interface ExplorerStrings {
   activeSettlements: string;
   founded: string;
   population: string;
+  lagrange: string;
   launched: string;
   arrival: string;
   lightYears: string;
@@ -40,6 +48,7 @@ export const DEFAULT_STRINGS: ExplorerStrings = {
   activeSettlements: 'Active settlements',
   founded: 'Founded',
   population: 'Population',
+  lagrange: 'Lagrange point',
   launched: 'Launched',
   arrival: 'Arrival',
   lightYears: 'ly',
@@ -232,6 +241,17 @@ export function createExplorer(
     return selectable(g, node.body.id);
   }
 
+  function beltNode({ body, innerRadius, outerRadius }: BeltNode): SVGGElement {
+    const g = svg('g', { class: 'arift-explorer__belt' });
+    // Ring drawn as two concentric circles filled with the even-odd rule.
+    const circle = (r: number) => `M${r},0A${r},${r} 0 1,0 ${-r},0A${r},${r} 0 1,0 ${r},0Z`;
+    g.append(
+      svg('path', { d: circle(outerRadius) + circle(innerRadius), 'fill-rule': 'evenodd' }),
+      label(title(body.id), 0, -outerRadius - 8, 'arift-explorer__belt-label'),
+    );
+    return selectable(g, body.id);
+  }
+
   function renderSystem(centerId: string) {
     const layout = systemLayout(model, centerId, year, { extent: EXTENT });
     const orbits = svg('g', { class: 'arift-explorer__orbits' });
@@ -257,6 +277,7 @@ export function createExplorer(
       settlements.append(selectable(g, settlement.id));
     }
     canvas.replaceChildren(
+      ...layout.belts.map(beltNode),
       orbits,
       bodyNode(layout.center, true),
       ...layout.satellites.map((n) => bodyNode(n, false)),
@@ -330,6 +351,11 @@ export function createExplorer(
     }
     if (settlement) {
       facts.append(fact(strings.founded, settlement.founded.iso));
+      if (settlement.lagrange) {
+        const secondary = model.bodies.find((b) => b.id === settlement.body);
+        const pair = secondary?.parent ? `${title(secondary.parent)}–${title(secondary.id)}` : '';
+        facts.append(fact(strings.lagrange, `${settlement.lagrange} ${pair}`.trim()));
+      }
       const population = populationAt(settlement, year);
       if (population !== null) {
         facts.append(fact(strings.population, numberFormat.format(population)));
@@ -353,10 +379,7 @@ export function createExplorer(
       }
     }
     const actions = html('div', 'arift-explorer__actions');
-    const explorable =
-      body &&
-      (model.bodies.some((b) => b.parent === body.id) ||
-        model.settlements.some((s) => s.body === body.id));
+    const explorable = body && isExplorable(model, body.id);
     if (explorable && !(view.kind === 'system' && view.center === body.id)) {
       actions.append(
         button(strings.explore, () => api.setView({ kind: 'system', center: body.id })),

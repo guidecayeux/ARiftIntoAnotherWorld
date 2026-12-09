@@ -39,7 +39,15 @@ export function infobox(world: World, entry: AnyEntry, locale: Locale, t: UiStri
       const { data } = entry;
       add(t.fields.kind, kind(data.kind));
       add(t.fields.parent, ...ref(data.parent));
-      add(t.fields.radiusKm, { text: `${num(data.radiusKm, 1)} ${t.units.km}` });
+      if (data.radiusKm !== undefined) {
+        add(t.fields.radiusKm, { text: `${num(data.radiusKm, 1)} ${t.units.km}` });
+      }
+      if (data.belt) {
+        const au = (km: number) => num(km / KM_PER_AU, 2);
+        add(t.fields.beltRange, {
+          text: `${au(data.belt.innerRadiusKm)} – ${au(data.belt.outerRadiusKm)} ${t.units.au}`,
+        });
+      }
       if (data.orbit) {
         const { semiMajorAxisKm, periodDays, eccentricity } = data.orbit;
         add(t.fields.semiMajorAxis, {
@@ -66,6 +74,14 @@ export function infobox(world: World, entry: AnyEntry, locale: Locale, t: UiStri
       add(t.fields.kind, kind(data.kind));
       add(t.fields.body, ...ref(data.body));
       if (data.orbital) add(t.fields.orbital, { text: t.yes });
+      if (data.lagrange) {
+        const secondary = world.get(data.body);
+        const primary = secondary?.type === 'body' ? secondary.data.parent : undefined;
+        const pair = primary
+          ? ` (${world.title(primary, locale)}–${world.title(data.body, locale)})`
+          : '';
+        add(t.fields.lagrange, { text: `${data.lagrange}${pair}` });
+      }
       add(t.fields.founded, ...date(data.founded));
       add(t.fields.abandoned, ...date(data.abandoned));
       add(t.fields.faction, ...ref(data.faction));
@@ -128,11 +144,18 @@ export function explorerLinkFor(world: World, entry: AnyEntry, locale: Locale): 
         return explorerUrl(locale, 'neighborhood');
       }
       const explorable =
-        world.satellites(entry.id).length > 0 || world.settlementsOn(entry.id).length > 0;
+        entry.data.kind !== 'belt' &&
+        (world.satellites(entry.id).length > 0 || world.settlementsOn(entry.id).length > 0);
       return explorerUrl(locale, explorable ? entry.id : (entry.data.parent ?? entry.id));
     }
-    case 'settlement':
-      return explorerUrl(locale, entry.data.body, entry.data.founded.year);
+    case 'settlement': {
+      // Settlements at a Lagrange point or in a belt are drawn around the parent body.
+      const body = world.get(entry.data.body);
+      const host = body?.type === 'body' ? body.data : undefined;
+      const aroundParent = entry.data.lagrange !== undefined || host?.kind === 'belt';
+      const view = aroundParent && host?.parent ? host.parent : entry.data.body;
+      return explorerUrl(locale, view, entry.data.founded.year);
+    }
     case 'probe':
       return explorerUrl(locale, 'neighborhood', entry.data.launched.year + 1);
     default:

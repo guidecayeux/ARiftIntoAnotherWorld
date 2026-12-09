@@ -168,8 +168,15 @@ export function validateWorld(world: World): ContentIssue[] {
     };
     switch (entry.type) {
       case 'settlement': {
-        const { founded, abandoned, population } = entry.data;
+        const { founded, abandoned, population, lagrange, orbital } = entry.data;
         ordered(founded, abandoned, 'abandoned');
+        if (lagrange) {
+          const body = world.get(entry.data.body);
+          if (orbital) report('lagrange and orbital are mutually exclusive');
+          if (body?.type === 'body' && (!body.data.parent || body.data.kind === 'belt')) {
+            report(`lagrange: "${body.id}" must orbit a parent body to have Lagrange points`);
+          }
+        }
         population.forEach(({ date }, i) => {
           const previous = population[i - 1];
           if (previous && compareFuzzyDates(date, previous.date) <= 0) {

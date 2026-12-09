@@ -1,0 +1,9 @@
+sample: true
+kind: habitat
+body: moon
+lagrange: L5
+founded: 2163
+faction: orbital-union
+population:
+  - { date: 2163, count: 1200 }
+  - { date: 2300, count: 150000 }

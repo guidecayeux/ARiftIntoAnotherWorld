@@ -47,7 +47,15 @@ const common = {
   sample: z.boolean().default(false),
 };
 
-export const BODY_KINDS = ['star', 'planet', 'dwarf-planet', 'moon', 'asteroid', 'comet'] as const;
+export const BODY_KINDS = [
+  'star',
+  'planet',
+  'dwarf-planet',
+  'moon',
+  'asteroid',
+  'comet',
+  'belt',
+] as const;
 export type BodyKind = (typeof BODY_KINDS)[number];
 
 /** Keplerian orbital elements around the parent body. */
@@ -70,16 +78,40 @@ export const stellarSchema = z.strictObject({
   declinationDeg: z.number().min(-90).max(90),
 });
 
+/** A ring-shaped region around the parent body (asteroid belt, Kuiper belt…). */
+export const beltSchema = z
+  .strictObject({
+    innerRadiusKm: z.number().positive(),
+    outerRadiusKm: z.number().positive(),
+  })
+  .refine((b) => b.outerRadiusKm > b.innerRadiusKm, {
+    message: 'outerRadiusKm must be greater than innerRadiusKm',
+  });
+
 export const bodySchema = z
   .strictObject({
     ...common,
     kind: z.enum(BODY_KINDS),
     parent: idSchema.optional(),
-    radiusKm: z.number().positive(),
+    /** Required, except for belts. */
+    radiusKm: z.number().positive().optional(),
     orbit: orbitSchema.optional(),
     stellar: stellarSchema.optional(),
+    /** Required for belts, and only for them. */
+    belt: beltSchema.optional(),
   })
   .superRefine((body, ctx) => {
+    const issue = (path: string, message: string) =>
+      ctx.addIssue({ code: 'custom', path: [path], message });
+    if (body.kind === 'belt') {
+      if (!body.belt) issue('belt', 'a belt needs `belt` radii');
+      if (!body.parent) issue('parent', 'a belt needs a parent');
+      if (body.orbit) issue('orbit', 'a belt has no orbit (use `belt` radii)');
+      if (body.radiusKm !== undefined) issue('radiusKm', 'a belt has no radius (use `belt` radii)');
+      return;
+    }
+    if (body.belt) issue('belt', 'only belts have `belt` radii');
+    if (body.radiusKm === undefined) issue('radiusKm', 'required');
     if (body.parent && !body.orbit) {
       ctx.addIssue({
         code: 'custom',
@@ -111,12 +143,21 @@ export const populationPointSchema = z.strictObject({
   count: z.number().int().min(0),
 });
 
+export const LAGRANGE_POINTS = ['L1', 'L2', 'L3', 'L4', 'L5'] as const;
+export type LagrangePoint = (typeof LAGRANGE_POINTS)[number];
+
 export const settlementSchema = z.strictObject({
   ...common,
   kind: z.enum(SETTLEMENT_KINDS),
+  /** The body it stands on or orbits; for a belt, somewhere in the belt. */
   body: idSchema,
   /** True for stations/habitats orbiting the body rather than on its surface. */
   orbital: z.boolean().default(false),
+  /**
+   * Lagrange point of the pair formed by `body` and its parent (`body: moon, lagrange: L5` is
+   * the Earth–Moon L5). Excludes `orbital`.
+   */
+  lagrange: z.enum(LAGRANGE_POINTS).optional(),
   founded: fuzzyDateSchema,
   abandoned: fuzzyDateSchema.optional(),
   faction: idSchema.optional(),

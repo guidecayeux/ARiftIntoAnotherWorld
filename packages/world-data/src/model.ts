@@ -11,7 +11,12 @@ import type { EntryType } from './schemas.ts';
 
 export type { Locale, EntryType };
 
-export const WORLD_MODEL_VERSION = 1;
+/**
+ * History:
+ * - 2: bodies gain `belt` and `radiusKm` becomes nullable (belts have none); settlements gain
+ *   `lagrange` and `population`.
+ */
+export const WORLD_MODEL_VERSION = 2;
 
 /** Text per locale; at least one locale is present. */
 export type LocalizedString = Partial<Record<Locale, string>>;
@@ -50,14 +55,25 @@ export interface ModelStellar {
   declinationDeg: number;
 }
 
+/** A ring-shaped region around the parent body. */
+export interface ModelBelt {
+  innerRadiusKm: number;
+  outerRadiusKm: number;
+}
+
 export interface ModelBody {
   id: string;
-  kind: 'star' | 'planet' | 'dwarf-planet' | 'moon' | 'asteroid' | 'comet';
+  kind: 'star' | 'planet' | 'dwarf-planet' | 'moon' | 'asteroid' | 'comet' | 'belt';
   parent: string | null;
-  radiusKm: number;
+  /** Null for belts only. */
+  radiusKm: number | null;
   orbit: ModelOrbit | null;
   stellar: ModelStellar | null;
+  /** Set for belts only (which have no orbit). */
+  belt: ModelBelt | null;
 }
+
+export type ModelLagrangePoint = 'L1' | 'L2' | 'L3' | 'L4' | 'L5';
 
 export interface ModelPopulationPoint {
   date: ModelDate;
@@ -69,6 +85,8 @@ export interface ModelSettlement {
   kind: 'city' | 'colony' | 'base' | 'outpost' | 'station' | 'habitat';
   body: string;
   orbital: boolean;
+  /** Lagrange point of the pair (parent of `body`, `body`), or null. */
+  lagrange: ModelLagrangePoint | null;
   founded: ModelDate;
   abandoned: ModelDate | null;
   faction: string | null;

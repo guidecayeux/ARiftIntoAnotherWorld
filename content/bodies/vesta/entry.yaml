@@ -1,0 +1,11 @@
+kind: asteroid
+parent: sun
+radiusKm: 262.7
+orbit:
+  semiMajorAxisKm: 353270000
+  eccentricity: 0.0887
+  periodDays: 1325.75
+  inclinationDeg: 7.14
+  longitudeOfAscendingNodeDeg: 103.8
+  argumentOfPeriapsisDeg: 151.2
+  # meanAnomalyDeg not set yet (defaults to 0 at J2000).

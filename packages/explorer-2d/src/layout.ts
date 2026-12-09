@@ -4,7 +4,9 @@
  * the model keeps real orbital elements for future accurate (3D) renderers.
  */
 import type {
+  ModelBelt,
   ModelBody,
+  ModelLagrangePoint,
   ModelOrbit,
   ModelProbe,
   ModelSettlement,
@@ -100,9 +102,17 @@ export interface SettlementNode {
   position: Point;
 }
 
+export interface BeltNode {
+  body: ModelBody & { belt: ModelBelt };
+  /** Drawn inner and outer radii of the ring. */
+  innerRadius: number;
+  outerRadius: number;
+}
+
 export interface SystemLayout {
   center: SystemNode;
   satellites: SystemNode[];
+  belts: BeltNode[];
   settlements: SettlementNode[];
 }
 
@@ -116,13 +126,62 @@ function descendants(model: WorldModel, bodyId: string): string[] {
   return [bodyId, ...children.flatMap((id) => descendants(model, id))];
 }
 
-function settlementCount(model: WorldModel, bodyId: string, year: number): number {
-  const ids = new Set(descendants(model, bodyId));
-  return model.settlements.filter((s) => ids.has(s.body) && isSettlementActive(s, year)).length;
+/**
+ * The body whose system view shows a settlement: its own body, except for settlements at a
+ * Lagrange point or in a belt, which are drawn around the parent (the primary of the pair).
+ */
+export function settlementHost(model: WorldModel, settlement: ModelSettlement): string {
+  const body = model.bodies.find((b) => b.id === settlement.body);
+  if (body?.parent && (settlement.lagrange !== null || body.kind === 'belt')) return body.parent;
+  return settlement.body;
 }
 
-function bodyRadius(radiusKm: number, extent: number): number {
-  return logScale(radiusKm, [5, 100_000], [extent * 0.006, extent * 0.04]);
+/** True if a body has satellites or settlements to zoom into (belts never do). */
+export function isExplorable(model: WorldModel, bodyId: string): boolean {
+  if (model.bodies.find((b) => b.id === bodyId)?.kind === 'belt') return false;
+  return (
+    model.bodies.some((b) => b.parent === bodyId) ||
+    model.settlements.some((s) => settlementHost(model, s) === bodyId)
+  );
+}
+
+function settlementCount(model: WorldModel, bodyId: string, year: number): number {
+  const ids = new Set(descendants(model, bodyId));
+  return model.settlements.filter(
+    (s) => ids.has(settlementHost(model, s)) && isSettlementActive(s, year),
+  ).length;
+}
+
+function bodyRadius(radiusKm: number | null, extent: number): number {
+  return logScale(radiusKm ?? 5, [5, 100_000], [extent * 0.006, extent * 0.04]);
+}
+
+/**
+ * Schematic position of a Lagrange point of a satellite drawn at `node`: L4/L5 lead/trail it by
+ * 60° on its orbit, L3 is opposite, L1/L2 sit just inside/outside it.
+ */
+export function lagrangePosition(node: SystemNode, point: ModelLagrangePoint, gap: number): Point {
+  const angle = (Math.atan2(-node.position.y, node.position.x) * 180) / Math.PI;
+  const r = node.orbitRadius;
+  switch (point) {
+    case 'L1':
+      return polar(r - gap, angle);
+    case 'L2':
+      return polar(r + gap, angle);
+    case 'L3':
+      return polar(r, angle + 180);
+    case 'L4':
+      return polar(r, angle + 60);
+    case 'L5':
+      return polar(r, angle - 60);
+  }
+}
+
+/** Stable pseudo-random angle (degrees) for an id, to spread settlements along a belt. */
+function angleFor(id: string): number {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash % 360;
 }
 
 /** Layout of a body and what orbits it (planets around the Sun, moons around a planet…). */
@@ -135,17 +194,20 @@ export function systemLayout(
   const centerBody = model.bodies.find((b) => b.id === centerId);
   if (!centerBody) throw new Error(`Unknown body "${centerId}"`);
 
-  const isExplorable = (id: string) =>
-    model.bodies.some((b) => b.parent === id) || model.settlements.some((s) => s.body === id);
-
   const centerRadius = extent * 0.08;
   const children = model.bodies
     .filter(
       (b): b is ModelBody & { orbit: ModelOrbit } => b.parent === centerId && b.orbit !== null,
     )
     .sort((a, b) => a.orbit.semiMajorAxisKm - b.orbit.semiMajorAxisKm);
-  const axes = children.map((b) => b.orbit.semiMajorAxisKm);
-  const range: [number, number] = [Math.min(...axes), Math.max(...axes)];
+  const beltBodies = model.bodies.filter(
+    (b): b is ModelBody & { belt: ModelBelt } => b.parent === centerId && b.belt !== null,
+  );
+  const distances = [
+    ...children.map((b) => b.orbit.semiMajorAxisKm),
+    ...beltBodies.flatMap((b) => [b.belt.innerRadiusKm, b.belt.outerRadiusKm]),
+  ];
+  const range: [number, number] = [Math.min(...distances), Math.max(...distances)];
   const ringRange: [number, number] = [centerRadius + extent * 0.15, extent * 0.9];
 
   const satellites = children.map((body): SystemNode => {
@@ -156,16 +218,37 @@ export function systemLayout(
       radius: bodyRadius(body.radiusKm, extent),
       orbitRadius,
       settlementCount: settlementCount(model, body.id, year),
-      explorable: isExplorable(body.id),
+      explorable: isExplorable(model, body.id),
     };
   });
 
+  const belts = beltBodies.map((body): BeltNode => ({
+    body,
+    innerRadius: logScale(body.belt.innerRadiusKm, range, ringRange),
+    outerRadius: logScale(body.belt.outerRadiusKm, range, ringRange),
+  }));
+
   const active = model.settlements.filter(
-    (s) => s.body === centerId && isSettlementActive(s, year),
+    (s) => settlementHost(model, s) === centerId && isSettlementActive(s, year),
   );
-  const settlements = active.map((settlement, i): SettlementNode => {
-    const ring = settlement.orbital ? centerRadius + extent * 0.06 : centerRadius * 0.7;
-    return { settlement, position: polar(ring, 90 + (360 * i) / active.length) };
+  const local = active.filter((s) => s.body === centerId);
+  const settlements = active.flatMap((settlement): SettlementNode[] => {
+    if (settlement.body === centerId) {
+      const ring = settlement.orbital ? centerRadius + extent * 0.06 : centerRadius * 0.7;
+      const i = local.indexOf(settlement);
+      return [{ settlement, position: polar(ring, 90 + (360 * i) / local.length) }];
+    }
+    const belt = belts.find((b) => b.body.id === settlement.body);
+    if (belt) {
+      const ring = (belt.innerRadius + belt.outerRadius) / 2;
+      return [{ settlement, position: polar(ring, angleFor(settlement.id)) }];
+    }
+    const secondary = satellites.find((n) => n.body.id === settlement.body);
+    if (secondary && settlement.lagrange) {
+      const gap = Math.max(secondary.radius * 2.5, extent * 0.05);
+      return [{ settlement, position: lagrangePosition(secondary, settlement.lagrange, gap) }];
+    }
+    return [];
   });
 
   return {
@@ -178,6 +261,7 @@ export function systemLayout(
       explorable: false,
     },
     satellites,
+    belts,
     settlements,
   };
 }

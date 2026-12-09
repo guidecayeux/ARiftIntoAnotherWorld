@@ -118,11 +118,11 @@ export class World {
     return [...(this.#backlinks.get(id) ?? [])].sort();
   }
 
-  /** Bodies orbiting `bodyId`, closest first. */
+  /** Bodies (and belts) around `bodyId`, closest first. */
   satellites(bodyId: string): Entry<'body'>[] {
     return this.list('body')
       .filter((b) => b.data.parent === bodyId)
-      .sort((a, b) => (a.data.orbit?.semiMajorAxisKm ?? 0) - (b.data.orbit?.semiMajorAxisKm ?? 0));
+      .sort((a, b) => orbitDistanceKm(a) - orbitDistanceKm(b));
   }
 
   settlementsOn(bodyId: string): Entry<'settlement'>[] {
@@ -200,7 +200,7 @@ export class World {
         id,
         kind: data.kind,
         parent: data.parent ?? null,
-        radiusKm: data.radiusKm,
+        radiusKm: data.radiusKm ?? null,
         orbit: data.orbit
           ? {
               semiMajorAxisKm: data.orbit.semiMajorAxisKm,
@@ -214,12 +214,14 @@ export class World {
             }
           : null,
         stellar: data.stellar ?? null,
+        belt: data.belt ?? null,
       })),
       settlements: this.list('settlement').map(({ id, data }) => ({
         id,
         kind: data.kind,
         body: data.body,
         orbital: data.orbital,
+        lagrange: data.lagrange ?? null,
         founded: toModelDate(data.founded),
         abandoned: data.abandoned ? toModelDate(data.abandoned) : null,
         faction: data.faction ?? null,
@@ -255,6 +257,13 @@ export class World {
     const body = this.get(bodyId);
     return body?.type === 'body' ? (body.data.stellar?.distanceLy ?? 0) : 0;
   }
+}
+
+/** Typical distance from the parent: semi-major axis, or the middle of a belt. */
+function orbitDistanceKm({ data }: Entry<'body'>): number {
+  if (data.orbit) return data.orbit.semiMajorAxisKm;
+  if (data.belt) return (data.belt.innerRadiusKm + data.belt.outerRadiusKm) / 2;
+  return 0;
 }
 
 function computeReferences(entry: AnyEntry): Reference[] {

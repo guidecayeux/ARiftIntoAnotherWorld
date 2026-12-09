@@ -1,0 +1,11 @@
+kind: dwarf-planet
+parent: sun
+radiusKm: 469.7
+orbit:
+  semiMajorAxisKm: 414010000
+  eccentricity: 0.0785
+  periodDays: 1680
+  inclinationDeg: 10.59
+  longitudeOfAscendingNodeDeg: 80.27
+  argumentOfPeriapsisDeg: 73.6
+  # meanAnomalyDeg not set yet (defaults to 0 at J2000).
