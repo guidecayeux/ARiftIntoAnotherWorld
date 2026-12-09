@@ -3,6 +3,7 @@ import { DEFAULT_LOCALE, LOCALES, fallbackChain, type Locale } from './locales.t
 import { extractWikilinks, renderMarkdown } from './markdown.ts';
 import {
   WORLD_MODEL_VERSION,
+  populationAt,
   type LocalizedString,
   type ModelDate,
   type WorldModel,
@@ -48,6 +49,52 @@ export interface LocalEntries {
   characters: Entry<'character'>[];
   factions: Entry<'faction'>[];
   probes: Entry<'probe'>[];
+}
+
+/** How many years back a snapshot looks for recent events. */
+export const RECENT_YEARS = 10;
+/** Snapshots stop listing a character with no death date after this age. */
+export const ASSUMED_MAX_AGE = 120;
+
+export interface SnapshotSettlement {
+  entry: Entry<'settlement'>;
+  /** Mid-year population, null when unknown. */
+  population: number | null;
+  /** Founded during the snapshot year. */
+  isNew: boolean;
+}
+
+export interface SnapshotProbe {
+  entry: Entry<'probe'>;
+  status: 'cruising' | 'arrived';
+  /** Fraction of the journey covered at the end of the year, 0..1. */
+  progress: number;
+  arrivalYear: number;
+}
+
+export interface SnapshotCharacter {
+  entry: Entry<'character'>;
+  /** Age reached during the year, when the birth date is known. */
+  age: number | null;
+}
+
+/** The state of the world during one calendar year. */
+export interface WorldSnapshot {
+  year: number;
+  /** Events dated within the year. */
+  thisYear: Entry<'event'>[];
+  /** Events of the previous `RECENT_YEARS` years, most recent first. */
+  recent: Entry<'event'>[];
+  /** Events that started before the year and are still going on. */
+  ongoing: Entry<'event'>[];
+  settlements: SnapshotSettlement[];
+  /** Sum of the known populations. */
+  population: number;
+  probes: SnapshotProbe[];
+  factions: Entry<'faction'>[];
+  characters: SnapshotCharacter[];
+  /** Technologies introduced by the end of the year, newest first. */
+  technologies: Entry<'technology'>[];
 }
 
 const toModelDate = (date: FuzzyDate): ModelDate => ({ iso: date.iso, year: toDecimalYear(date) });
@@ -154,6 +201,76 @@ export class World {
   /** Events sorted by date. */
   chronology(): Entry<'event'>[] {
     return this.list('event').sort((a, b) => compareFuzzyDates(a.data.date, b.data.date));
+  }
+
+  /**
+   * What exists and what happened during calendar year `year`: dates count from the moment they
+   * occur (a settlement founded in that year is listed), and an end date during the year ends it.
+   */
+  snapshot(year: number): WorldSnapshot {
+    const start = year;
+    const end = year + 1;
+    const y = (date: FuzzyDate) => toDecimalYear(date);
+    const alive = (from: FuzzyDate | undefined, to: FuzzyDate | undefined) =>
+      (from === undefined || y(from) < end) && (to === undefined || y(to) >= end);
+    const events = this.chronology();
+    const model = this.toModel();
+
+    const settlements = this.list('settlement')
+      .filter((s) => alive(s.data.founded, s.data.abandoned))
+      .sort((a, b) => compareFuzzyDates(a.data.founded, b.data.founded))
+      .map((entry): SnapshotSettlement => {
+        const modelSettlement = model.settlements.find((m) => m.id === entry.id);
+        return {
+          entry,
+          population: modelSettlement ? populationAt(modelSettlement, year + 0.5) : null,
+          isNew: y(entry.data.founded) >= start,
+        };
+      });
+
+    const probes = this.list('probe')
+      .filter((p) => y(p.data.launched) < end)
+      .sort((a, b) => compareFuzzyDates(a.data.launched, b.data.launched))
+      .map((entry): SnapshotProbe => {
+        const probe = model.probes.find((m) => m.id === entry.id);
+        const arrivalYear = probe?.arrivalYear ?? end;
+        const launched = probe?.launched.year ?? start;
+        return {
+          entry,
+          status: arrivalYear < end ? 'arrived' : 'cruising',
+          progress: Math.min(1, (end - launched) / Math.max(arrivalYear - launched, 1e-9)),
+          arrivalYear,
+        };
+      });
+
+    return {
+      year,
+      thisYear: events.filter((e) => y(e.data.date) >= start && y(e.data.date) < end),
+      recent: events
+        .filter((e) => y(e.data.date) >= start - RECENT_YEARS && y(e.data.date) < start)
+        .reverse(),
+      ongoing: events.filter(
+        (e) => y(e.data.date) < start && e.data.end !== undefined && y(e.data.end) >= start,
+      ),
+      settlements,
+      population: settlements.reduce((sum, s) => sum + (s.population ?? 0), 0),
+      probes,
+      factions: this.list('faction').filter((f) => alive(f.data.founded, f.data.dissolved)),
+      characters: this.list('character')
+        .filter(
+          (c) =>
+            c.data.born !== undefined &&
+            alive(c.data.born, c.data.died) &&
+            (c.data.died !== undefined || year - c.data.born.year <= ASSUMED_MAX_AGE),
+        )
+        .map((entry) => ({
+          entry,
+          age: entry.data.born ? year - entry.data.born.year : null,
+        })),
+      technologies: this.list('technology')
+        .filter((t) => t.data.introduced !== undefined && y(t.data.introduced) < end)
+        .sort((a, b) => compareFuzzyDates(b.data.introduced!, a.data.introduced!)),
+    };
   }
 
   /**

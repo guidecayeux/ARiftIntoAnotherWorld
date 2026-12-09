@@ -1,0 +1,51 @@
+---
+import type { Locale } from '@arift/world-data';
+import YearForm from '../../../components/YearForm.astro';
+import { ui } from '../../../i18n/ui.ts';
+import Base from '../../../layouts/Base.astro';
+import { localeParams, yearUrl } from '../../../lib/urls.ts';
+import { getWorld } from '../../../lib/world.ts';
+
+export const getStaticPaths = localeParams;
+
+const locale = Astro.params.locale as Locale;
+const t = ui[locale];
+const world = await getWorld();
+const first = world.settings.timeline.start.year;
+const last = world.settings.timeline.end.year;
+
+// One row per century, one link per decade (and the timeline bounds).
+const centuries: { century: number; years: number[] }[] = [];
+for (let century = Math.floor(first / 100) * 100; century <= last; century += 100) {
+  const years = Array.from({ length: 10 }, (_, i) => century + i * 10)
+    .map((year) => Math.min(Math.max(year, first), last))
+    .filter((year, i, all) => all.indexOf(year) === i);
+  centuries.push({ century, years });
+}
+---
+
+<Base locale={locale} title={t.nav.year}>
+  <h1>{t.nav.year}</h1>
+  <p>{t.year.intro}</p>
+  <YearForm locale={locale} min={first} max={last} value={last} />
+
+  <h2>{t.year.centuries}</h2>
+  <dl class="year-centuries">
+    {centuries.map(({ century, years }) => (
+      <div>
+        <dt>{century}</dt>
+        <dd>
+          {years.map((year) => (
+            <a href={yearUrl(locale, year)}>{year}</a>
+          ))}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</Base>
+
+<script>
+  // The year form falls back to submitting `?year=…` here: forward it to the year's page.
+  const year = new URLSearchParams(location.search).get('year');
+  if (year && /^\d+$/.test(year)) location.replace(`${location.pathname}${year}/`);
+</script>

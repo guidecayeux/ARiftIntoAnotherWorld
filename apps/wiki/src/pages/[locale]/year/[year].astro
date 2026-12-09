@@ -1,0 +1,131 @@
+---
+import { LOCALES, formatFuzzyDate, type AnyEntry, type Locale } from '@arift/world-data';
+import EntryItem from '../../../components/EntryItem.astro';
+import YearForm from '../../../components/YearForm.astro';
+import { ui } from '../../../i18n/ui.ts';
+import Base from '../../../layouts/Base.astro';
+import { explorerUrl, yearUrl } from '../../../lib/urls.ts';
+import { getWorld } from '../../../lib/world.ts';
+
+export async function getStaticPaths() {
+  const world = await getWorld();
+  const { start, end } = world.settings.timeline;
+  const years = Array.from({ length: end.year - start.year + 1 }, (_, i) => start.year + i);
+  return LOCALES.flatMap((locale) =>
+    years.map((year) => ({ params: { locale, year: String(year) } })),
+  );
+}
+
+const locale = Astro.params.locale as Locale;
+const year = Number(Astro.params.year);
+const t = ui[locale];
+const world = await getWorld();
+const first = world.settings.timeline.start.year;
+const last = world.settings.timeline.end.year;
+const snapshot = world.snapshot(year);
+
+const number = new Intl.NumberFormat(locale);
+const percent = new Intl.NumberFormat(locale, { style: 'percent' });
+const plural = new Intl.PluralRules(locale);
+const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
+const count = (n: number, forms: Partial<Record<Intl.LDMLPluralRule, string>>) =>
+  `${number.format(n)} ${forms[plural.select(n)] ?? forms.other ?? ''}`;
+const date = (entry: AnyEntry & { type: 'event' }) => formatFuzzyDate(entry.data.date, locale);
+
+const cruising = snapshot.probes.filter((p) => p.status === 'cruising').length;
+const stats = [
+  count(snapshot.settlements.length, t.year.stats.settlements),
+  ...(snapshot.population > 0
+    ? [`${number.format(snapshot.population)} ${t.year.stats.population}`]
+    : []),
+  ...(cruising > 0 ? [count(cruising, t.year.stats.probes)] : []),
+];
+
+const groups: { label: string; items: { entry: AnyEntry; meta?: string }[] }[] = [
+  { label: t.year.thisYear, items: snapshot.thisYear.map((e) => ({ entry: e, meta: date(e) })) },
+  { label: t.year.ongoing, items: snapshot.ongoing.map((e) => ({ entry: e, meta: date(e) })) },
+  { label: t.year.recent, items: snapshot.recent.map((e) => ({ entry: e, meta: date(e) })) },
+  {
+    label: t.year.settlements,
+    items: snapshot.settlements.map(({ entry, population, isNew }) => ({
+      entry,
+      meta: [
+        ...(isNew ? [t.year.new] : []),
+        ...(population !== null
+          ? [fill(t.year.inhabitants, { count: number.format(population) })]
+          : []),
+      ].join(' · '),
+    })),
+  },
+  {
+    label: t.year.probes,
+    items: snapshot.probes.map(({ entry, status, progress, arrivalYear }) => ({
+      entry,
+      meta:
+        status === 'arrived'
+          ? fill(t.year.arrivedIn, { year: Math.floor(arrivalYear) })
+          : fill(t.year.progress, { percent: percent.format(progress) }),
+    })),
+  },
+  { label: t.year.factions, items: snapshot.factions.map((entry) => ({ entry })) },
+  {
+    label: t.year.characters,
+    items: snapshot.characters.map(({ entry, age }) => ({
+      entry,
+      ...(age !== null && { meta: fill(t.year.age, { age }) }),
+    })),
+  },
+  {
+    label: t.year.technologies,
+    items: snapshot.technologies.map((entry) => ({
+      entry,
+      ...(entry.data.introduced && { meta: String(entry.data.introduced.year) }),
+    })),
+  },
+].filter((group) => group.items.length > 0);
+
+const steps = [-100, -10, -1, 1, 10, 100]
+  .map((delta) => ({ delta, target: year + delta }))
+  .filter(({ target }) => target >= first && target <= last);
+const title = fill(t.year.title, { year });
+---
+
+<Base locale={locale} title={title}>
+  <p class="breadcrumb">
+    <a href={yearUrl(locale)}>{t.nav.year}</a>
+  </p>
+  <h1>{title}</h1>
+
+  <nav class="year-nav" aria-label={t.nav.year}>
+    {steps.map(({ delta, target }) => (
+      <a
+        class="button"
+        href={yearUrl(locale, target)}
+        rel={delta === -1 ? 'prev' : delta === 1 ? 'next' : undefined}
+        title={String(target)}
+      >
+        {delta > 0 ? `+${delta}` : `−${-delta}`}
+      </a>
+    ))}
+    <a class="button" href={explorerUrl(locale, undefined, year)}>
+      {t.seeInExplorer}
+    </a>
+  </nav>
+
+  <p class="year-stats">{stats.join(' · ')}</p>
+
+  {groups.length === 0 && <p>{t.year.nothing}</p>}
+  {groups.map((group) => (
+    <section class="year-section">
+      <h2>{group.label}</h2>
+      <ul class="entry-list">
+        {group.items.map(({ entry, meta }) => (
+          <EntryItem world={world} locale={locale} entry={entry} meta={meta} />
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <YearForm locale={locale} min={first} max={last} value={year} />
+</Base>

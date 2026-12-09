@@ -17,6 +17,9 @@ export const typeFromSlug = (slug: string): EntryType | undefined =>
   ENTRY_TYPES.find((type) => ENTRY_FOLDERS[type] === slug);
 export const entryUrl = (locale: Locale, id: string) => `/${locale}/wiki/${id}/`;
 export const timelineUrl = (locale: Locale) => `/${locale}/timeline/`;
+/** The world in a given year, or the year picker. */
+export const yearUrl = (locale: Locale, year?: number) =>
+  year === undefined ? `/${locale}/year/` : `/${locale}/year/${year}/`;
 export const searchUrl = (locale: Locale) => `/${locale}/search/`;
 
 export function explorerUrl(locale: Locale, view?: string, year?: number): string {

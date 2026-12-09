@@ -1,11 +1,19 @@
 import type { ExplorerStrings } from '@arift/explorer-2d';
 import type { BodyKind, EntryType, Locale } from '@arift/world-data';
 
+type Plural = Partial<Record<Intl.LDMLPluralRule, string>>;
+
 const fr = {
   siteTitle: 'A Rift Into Another World',
   tagline: 'Le système solaire, cinq siècles plus tard.',
   languageName: 'Français',
-  nav: { home: 'Accueil', wiki: 'Encyclopédie', timeline: 'Chronologie', explorer: 'Explorateur' },
+  nav: {
+    home: 'Accueil',
+    wiki: 'Encyclopédie',
+    timeline: 'Chronologie',
+    year: 'Année par année',
+    explorer: 'Explorateur',
+  },
   home: {
     intro:
       'Vers 2526, l’humanité s’est répandue dans tout le système solaire. Explorez les planètes et les lunes, découvrez comment chacune a été conquise, et suivez les sondes lancées vers les étoiles voisines.',
@@ -108,6 +116,35 @@ const fr = {
   fallbackNotice: 'Cette page n’est pas encore traduite en français. Voici la version',
   localeNames: { fr: 'française', en: 'anglaise' } satisfies Record<Locale, string>,
   seeInExplorer: 'Voir dans l’explorateur',
+  year: {
+    title: 'Le monde en {year}',
+    intro: 'Choisissez une année pour voir ce qui existe et ce qui vient de se passer.',
+    pick: 'Année',
+    go: 'Voir',
+    centuries: 'Par siècle',
+    jump: 'Aller à l’année',
+    previous: 'Année précédente',
+    next: 'Année suivante',
+    thisYear: 'Cette année',
+    ongoing: 'En cours',
+    recent: 'Les dix années précédentes',
+    settlements: 'Colonies actives',
+    probes: 'Sondes',
+    factions: 'Factions & organisations',
+    characters: 'Personnages vivants',
+    technologies: 'Technologies disponibles',
+    new: 'nouvelle',
+    age: '{age} ans',
+    inhabitants: '{count} hab.',
+    arrivedIn: 'arrivée en {year}',
+    progress: '{percent} du trajet',
+    stats: {
+      settlements: { one: 'colonie', other: 'colonies' } as Plural,
+      population: 'habitants recensés',
+      probes: { one: 'sonde en route', other: 'sondes en route' } as Plural,
+    },
+    nothing: 'Rien n’est encore consigné pour cette année.',
+  },
   population: {
     chartTitle: 'Population au fil du temps',
     table: 'Voir les recensements',
@@ -153,7 +190,13 @@ const en: UiStrings = {
   siteTitle: 'A Rift Into Another World',
   tagline: 'The Solar System, five centuries from now.',
   languageName: 'English',
-  nav: { home: 'Home', wiki: 'Encyclopedia', timeline: 'Timeline', explorer: 'Explorer' },
+  nav: {
+    home: 'Home',
+    wiki: 'Encyclopedia',
+    timeline: 'Timeline',
+    year: 'Year by year',
+    explorer: 'Explorer',
+  },
   home: {
     intro:
       'By 2526, humanity has spread across the whole Solar System. Explore its planets and moons, learn how each was conquered, and follow the probes sent to neighbouring stars.',
@@ -256,6 +299,35 @@ const en: UiStrings = {
   fallbackNotice: 'This page has not been translated into English yet. Showing the version in',
   localeNames: { fr: 'French', en: 'English' },
   seeInExplorer: 'Show in the explorer',
+  year: {
+    title: 'The world in {year}',
+    intro: 'Pick a year to see what exists and what has just happened.',
+    pick: 'Year',
+    go: 'Show',
+    centuries: 'By century',
+    jump: 'Go to year',
+    previous: 'Previous year',
+    next: 'Next year',
+    thisYear: 'This year',
+    ongoing: 'Ongoing',
+    recent: 'The previous ten years',
+    settlements: 'Active settlements',
+    probes: 'Probes',
+    factions: 'Factions & organisations',
+    characters: 'Living characters',
+    technologies: 'Available technologies',
+    new: 'new',
+    age: 'aged {age}',
+    inhabitants: '{count} inhabitants',
+    arrivedIn: 'arrived in {year}',
+    progress: '{percent} of the way',
+    stats: {
+      settlements: { one: 'settlement', other: 'settlements' },
+      population: 'recorded inhabitants',
+      probes: { one: 'probe en route', other: 'probes en route' },
+    },
+    nothing: 'Nothing is recorded for this year yet.',
+  },
   population: {
     chartTitle: 'Population over time',
     table: 'Show the censuses',

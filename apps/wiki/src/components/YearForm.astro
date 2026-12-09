@@ -1,0 +1,36 @@
+---
+import type { Locale } from '@arift/world-data';
+import { ui } from '../i18n/ui.ts';
+import { yearUrl } from '../lib/urls.ts';
+
+interface Props {
+  locale: Locale;
+  min: number;
+  max: number;
+  value?: number | undefined;
+}
+
+const { locale, min, max, value } = Astro.props;
+const t = ui[locale];
+---
+
+<form class="year-form" action={yearUrl(locale)} method="get" data-year-form={yearUrl(locale)}>
+  <label>
+    {t.year.jump}
+    <input type="number" name="year" min={min} max={max} value={value ?? min} required />
+  </label>
+  <button class="button" type="submit">
+    {t.year.go}
+  </button>
+</form>
+
+<script>
+  // Year pages are static (`/year/2300/`): turn the form into a plain navigation.
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-year-form]')) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = form.elements.namedItem('year') as HTMLInputElement;
+      if (input.reportValidity()) location.href = `${form.dataset.yearForm}${input.value}/`;
+    });
+  }
+</script>

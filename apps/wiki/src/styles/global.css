@@ -475,3 +475,68 @@ h2 {
   text-align: start;
   border-bottom: 1px solid var(--border);
 }
+
+/* Year by year ------------------------------------------------------------ */
+
+.year-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 1.5rem;
+}
+
+.year-form input {
+  width: 6rem;
+  margin-inline-start: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.year-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.year-nav .button {
+  font-variant-numeric: tabular-nums;
+}
+
+.year-stats {
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.year-section h2 {
+  margin-bottom: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.year-centuries > div {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: 1rem;
+  padding-block: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.year-centuries dt {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.year-centuries dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
