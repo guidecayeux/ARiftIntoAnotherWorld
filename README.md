@@ -29,7 +29,7 @@ pnpm dev            # http://127.0.0.1:4321
 | `pnpm lint`         | ESLint                                                                             |
 | `pnpm format`       | Prettier                                                                           |
 | `pnpm typecheck`    | `tsc` / `astro check` on every package                                             |
-| `pnpm export:world` | Writes the world model to `dist/world.json`                                        |
+| `pnpm export:world` | Writes the world model to `dist/world.json` and its JSON Schema                    |
 
 ## Architecture
 
@@ -43,8 +43,11 @@ apps/wiki                Bilingual Astro site (encyclopedia, timeline, explorer)
 The **world model** (`WorldModel`, defined in
 [packages/world-data/src/model.ts](packages/world-data/src/model.ts)) is a versioned JSON document
 holding celestial bodies with their real orbital elements, settlements, probes and dated events. It
-is the contract between the content and the explorers. The site serves it at `/world.json`. A
-future 3D explorer (Three.js, Godot, Unity…) can consume it without touching the wiki.
+is the contract between the content and the explorers. The site serves it at `/world.json`, and its
+JSON Schema at `/world.schema.json` (generated from
+[model-schema.ts](packages/world-data/src/model-schema.ts), which a compile-time check keeps in sync
+with the TypeScript types). A future 3D explorer (Three.js, Godot, Unity…) can consume it without
+touching the wiki.
 
 The 2D explorer is deliberately schematic: distances are compressed on a log scale and orbits are
 drawn as circles. The data still keeps real orbital mechanics for more faithful rendering later.

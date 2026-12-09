@@ -5,3 +5,4 @@ export * from './markdown.ts';
 export * from './model.ts';
 export * from './schemas.ts';
 export * from './world.ts';
+export * from './model-schema.ts';
