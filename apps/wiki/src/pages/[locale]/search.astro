@@ -1,0 +1,110 @@
+---
+import type { Locale } from '@arift/world-data';
+import { ui } from '../../i18n/ui.ts';
+import Base from '../../layouts/Base.astro';
+import { localeParams } from '../../lib/urls.ts';
+
+export const getStaticPaths = localeParams;
+
+const locale = Astro.params.locale as Locale;
+const t = ui[locale];
+---
+
+<Base locale={locale} title={t.search.title}>
+  <h1>{t.search.title}</h1>
+  <form class="search-page-form" role="search" method="get">
+    <input type="search" name="q" aria-label={t.search.label} placeholder={t.search.placeholder} />
+    <button class="button" type="submit">
+      {t.search.submit}
+    </button>
+  </form>
+  <div
+    id="search-results"
+    data-locale={locale}
+    data-strings={JSON.stringify(t.search)}
+    aria-live="polite"
+  ></div>
+</Base>
+
+<script>
+  interface PagefindResultData {
+    url: string;
+    excerpt: string;
+    meta: { title?: string };
+    filters: { type?: string[] };
+  }
+  interface Pagefind {
+    debouncedSearch(
+      query: string,
+      options?: object,
+      ms?: number,
+    ): Promise<{ results: { data(): Promise<PagefindResultData> }[] } | null>;
+  }
+
+  const container = document.getElementById('search-results')!;
+  const strings = JSON.parse(container.dataset.strings ?? '{}') as {
+    results: Partial<Record<Intl.LDMLPluralRule, string>>;
+    noResults: string;
+    unavailable: string;
+  };
+  const plural = new Intl.PluralRules(container.dataset.locale);
+  const inputs = document.querySelectorAll<HTMLInputElement>('input[name="q"]');
+  const pageInput = document.querySelector<HTMLInputElement>('.search-page-form input')!;
+  const initial = new URLSearchParams(location.search).get('q') ?? '';
+  for (const input of inputs) input.value = initial;
+  pageInput.focus();
+
+  // Built by the Pagefind integration (`astro:build:done`); absent from the dev server.
+  const pagefindUrl = '/pagefind/pagefind.js';
+  const pagefind = (await import(/* @vite-ignore */ pagefindUrl).catch(
+    () => null,
+  )) as Pagefind | null;
+
+  function message(text: string) {
+    const p = document.createElement('p');
+    p.className = 'search-status';
+    p.textContent = text;
+    container.replaceChildren(p);
+  }
+
+  async function run(query: string) {
+    if (!pagefind) return message(strings.unavailable);
+    if (!query.trim()) return container.replaceChildren();
+    const search = await pagefind.debouncedSearch(query);
+    if (!search) return; // superseded by a newer query
+    const data = await Promise.all(search.results.slice(0, 30).map((r) => r.data()));
+    if (data.length === 0) return message(strings.noResults);
+
+    const count = document.createElement('p');
+    count.className = 'search-status';
+    count.textContent = `${search.results.length} ${strings.results[plural.select(search.results.length)] ?? ''}`;
+    const list = document.createElement('ul');
+    list.className = 'entry-list search-results';
+    for (const result of data) {
+      const li = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = result.url;
+      link.textContent = result.meta.title ?? result.url;
+      li.append(link);
+      const type = result.filters.type?.[0];
+      if (type) {
+        const meta = document.createElement('span');
+        meta.className = 'entry-meta';
+        meta.textContent = type;
+        li.append(meta);
+      }
+      const excerpt = document.createElement('p');
+      excerpt.innerHTML = result.excerpt; // Pagefind escapes the text and adds <mark> only.
+      li.append(excerpt);
+      list.append(li);
+    }
+    container.replaceChildren(count, list);
+  }
+
+  pageInput.addEventListener('input', () => {
+    const query = pageInput.value;
+    history.replaceState(null, '', query ? `?${new URLSearchParams({ q: query })}` : '?');
+    void run(query);
+  });
+  void run(initial);
+</script>

@@ -1,7 +1,14 @@
 ---
 import { LOCALES, type Locale } from '@arift/world-data';
 import { ui } from '../i18n/ui.ts';
-import { explorerUrl, homeUrl, switchLocale, timelineUrl, wikiUrl } from '../lib/urls.ts';
+import {
+  explorerUrl,
+  homeUrl,
+  searchUrl,
+  switchLocale,
+  timelineUrl,
+  wikiUrl,
+} from '../lib/urls.ts';
 import '../styles/global.css';
 
 interface Props {
@@ -47,6 +54,14 @@ const isCurrent = (href: string) =>
           </a>
         ))}
       </nav>
+      <form class="search-form" role="search" action={searchUrl(locale)} method="get">
+        <input
+          type="search"
+          name="q"
+          aria-label={t.search.label}
+          placeholder={t.search.placeholder}
+        />
+      </form>
       <div class="lang-switch">
         {LOCALES.map((l) =>
           l === locale ? (

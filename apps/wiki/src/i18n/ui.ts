@@ -103,6 +103,18 @@ const fr = {
   fallbackNotice: 'Cette page n’est pas encore traduite en français. Voici la version',
   localeNames: { fr: 'française', en: 'anglaise' } satisfies Record<Locale, string>,
   seeInExplorer: 'Voir dans l’explorateur',
+  search: {
+    title: 'Recherche',
+    label: 'Rechercher dans l’encyclopédie',
+    placeholder: 'Rechercher…',
+    submit: 'Rechercher',
+    results: { one: 'résultat', other: 'résultats' } as Partial<
+      Record<Intl.LDMLPluralRule, string>
+    >,
+    noResults: 'Aucun résultat.',
+    unavailable:
+      'L’index de recherche n’existe qu’après un build : lancez `pnpm build` puis `pnpm preview`.',
+  },
   timelineIntro: 'Les événements marquants, de 2026 à nos jours.',
   explorerIntro:
     'Cliquez sur un astre pour le sélectionner, puis explorez ses lunes et ses colonies. Déplacez le curseur pour voyager dans le temps.',
@@ -227,6 +239,16 @@ const en: UiStrings = {
   fallbackNotice: 'This page has not been translated into English yet. Showing the version in',
   localeNames: { fr: 'French', en: 'English' },
   seeInExplorer: 'Show in the explorer',
+  search: {
+    title: 'Search',
+    label: 'Search the encyclopedia',
+    placeholder: 'Search…',
+    submit: 'Search',
+    results: { one: 'result', other: 'results' },
+    noResults: 'No results.',
+    unavailable:
+      'The search index only exists after a build: run `pnpm build`, then `pnpm preview`.',
+  },
   timelineIntro: 'Key events, from 2026 to the present day.',
   explorerIntro:
     'Click a body to select it, then explore its moons and settlements. Drag the slider to travel through time.',

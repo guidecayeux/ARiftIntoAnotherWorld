@@ -370,3 +370,39 @@ h2 {
   color: var(--muted);
   margin-top: 0;
 }
+
+/* Search ------------------------------------------------------------------ */
+
+.search-form input,
+.search-page-form input {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.search-form input {
+  width: 12rem;
+  font-size: 0.9rem;
+}
+
+.search-page-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-page-form input {
+  flex: 1;
+}
+
+.search-status {
+  color: var(--muted);
+}
+
+.search-results mark {
+  background: none;
+  color: var(--fg);
+  font-weight: 700;
+}

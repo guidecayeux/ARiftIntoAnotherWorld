@@ -59,12 +59,12 @@ const backlinks = world
 ---
 
 <Base locale={locale} title={text.title}>
-  <article class="entry">
+  <article class="entry" data-pagefind-body>
     <header>
-      <p class="entry-type">
+      <p class="entry-type" data-pagefind-filter="type" data-pagefind-ignore>
         <a href={categoryUrl(locale, entry.type)}>{t.typeSingular[entry.type]}</a>
       </p>
-      <h1 lang={text.locale}>
+      <h1 lang={text.locale} data-pagefind-meta={`title:${text.title}`}>
         {text.title}
         {entry.data.sample && <SampleBadge locale={locale} />}
       </h1>
@@ -76,13 +76,13 @@ const backlinks = world
     </header>
 
     {text.isFallback && (
-      <p class="notice" role="note">
+      <p class="notice" role="note" data-pagefind-ignore>
         {t.fallbackNotice} {t.localeNames[text.locale]}.
       </p>
     )}
 
     {(rows.length > 0 || explorerLink) && (
-      <aside class="infobox">
+      <aside class="infobox" data-pagefind-ignore>
         <dl>
           {rows.map((row) => (
             <div>
@@ -109,7 +109,7 @@ const backlinks = world
     <div class="prose" lang={text.locale} set:html={html} />
 
     {localGroups.length > 0 && (
-      <section class="local">
+      <section class="local" data-pagefind-ignore>
         <h2>{t.local.heading}</h2>
         {localGroups.map((group) => (
           <>
@@ -124,7 +124,7 @@ const backlinks = world
       </section>
     )}
 
-    <footer class="backlinks">
+    <footer class="backlinks" data-pagefind-ignore>
       <h2>{t.backlinks}</h2>
       {backlinks.length > 0 ? (
         <ul>

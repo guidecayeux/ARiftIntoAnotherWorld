@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { pagefindIntegration } from './src/integrations/pagefind.ts';
 
 export default defineConfig({
   i18n: {
@@ -7,6 +8,7 @@ export default defineConfig({
     defaultLocale: 'fr',
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: true },
   },
+  integrations: [pagefindIntegration()],
   redirects: { '/': '/fr/' },
   trailingSlash: 'always',
   // Bind to an explicit IPv4 address: by default Astro listens on [::1] only, and on

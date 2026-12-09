@@ -18,7 +18,9 @@ site content (`content/**/fr.md`) and French UI strings are in French.
   DOM-free and tested); DOM code lives in `explorer.ts`. It must only depend on
   `@arift/world-data/model` types, never on the loader.
 - `apps/wiki`: Astro static site. It loads the world through `src/lib/world.ts`, and its UI strings
-  live in `src/i18n/ui.ts`. It serves the model at `/world.json`.
+  live in `src/i18n/ui.ts`. It serves the model at `/world.json`. A local integration
+  (`src/integrations/pagefind.ts`) builds the search index after `astro build`; only elements marked
+  `data-pagefind-body` (entry pages) are indexed.
 
 ## Rules
 
@@ -37,4 +39,5 @@ site content (`content/**/fr.md`) and French UI strings are in French.
 ## Commands
 
 `pnpm dev`, `pnpm build`, `pnpm test`, `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm export:world`.
+Search needs a build: `pnpm build && pnpm preview`.
 Run `pnpm test && pnpm lint && pnpm typecheck && pnpm build` before committing.

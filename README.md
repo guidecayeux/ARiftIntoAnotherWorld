@@ -6,6 +6,7 @@ stars. No aliens: humanity is alone.
 
 - **Encyclopedia** in French and English, written in Markdown, with `[[id]]` wikilinks and backlinks.
 - **Timeline** of events, using Earth dates (2026 → 2526).
+- **Full-text search** (Pagefind, per language).
 - **2D explorer**: Solar System → a planet and its moons → stellar neighbourhood, with a time slider
   that brings settlements into existence and moves probes along their journey.
 
@@ -18,16 +19,16 @@ pnpm install
 pnpm dev            # http://127.0.0.1:4321
 ```
 
-| Command             | Purpose                                                           |
-| ------------------- | ----------------------------------------------------------------- |
-| `pnpm dev`          | Development server (content is reloaded on every request)         |
-| `pnpm build`        | Static site in `apps/wiki/dist` (fails if the content is invalid) |
-| `pnpm preview`      | Serves the build                                                  |
-| `pnpm test`         | Vitest tests (including validation of the real content)           |
-| `pnpm lint`         | ESLint                                                            |
-| `pnpm format`       | Prettier                                                          |
-| `pnpm typecheck`    | `tsc` / `astro check` on every package                            |
-| `pnpm export:world` | Writes the world model to `dist/world.json`                       |
+| Command             | Purpose                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm dev`          | Development server (content is reloaded on every request)                          |
+| `pnpm build`        | Static site and search index in `apps/wiki/dist` (fails if the content is invalid) |
+| `pnpm preview`      | Serves the build                                                                   |
+| `pnpm test`         | Vitest tests (including validation of the real content)                            |
+| `pnpm lint`         | ESLint                                                                             |
+| `pnpm format`       | Prettier                                                                           |
+| `pnpm typecheck`    | `tsc` / `astro check` on every package                                             |
+| `pnpm export:world` | Writes the world model to `dist/world.json`                                        |
 
 ## Architecture
 
@@ -46,6 +47,9 @@ future 3D explorer (Three.js, Godot, Unity…) can consume it without touching t
 
 The 2D explorer is deliberately schematic: distances are compressed on a log scale and orbits are
 drawn as circles. The data still keeps real orbital mechanics for more faithful rendering later.
+
+Search only works on a build (`pnpm build`, then `pnpm preview`): the Pagefind index is generated
+after the static site is written. Only entry pages are indexed.
 
 ## Writing content
 
